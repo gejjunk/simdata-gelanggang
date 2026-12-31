@@ -1273,7 +1273,8 @@
 
             applySettingsUI();
             populateWilayahDropdowns();
-            navigate('dashboard');
+            const lastView = localStorage.getItem('simdata_last_view') || 'dashboard';
+            navigate(lastView);
         }
 
         function applySettingsUI() {
@@ -1337,7 +1338,10 @@
 
         function navigate(viewName) {
             document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            const targetView = document.getElementById(`view-${viewName}`);
+            if (!targetView) viewName = 'dashboard';
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            localStorage.setItem('simdata_last_view', viewName);
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === viewName) {
@@ -2261,13 +2265,18 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                             applySettingsUI();
                             if (typeof populateWilayahDropdowns === 'function') populateWilayahDropdowns();
                             if (currentUser) {
+                                // Tetap di halaman terakhir yang sedang dibuka & refresh data secara real-time
+                                const currentViewId = localStorage.getItem('simdata_last_view') || 'dashboard';
                                 const activeView = document.querySelector('.app-view:not(.hidden)');
-                                if (activeView) {
-                                    const id = activeView.id.replace('view-', '');
-                                    if (id === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
-                                    if (id === 'wilayah' && typeof renderWilayahTable === 'function') renderWilayahTable();
-                                    if (id === 'pengguna' && typeof renderUserTable === 'function') renderUserTable();
-                                }
+                                const id = activeView ? activeView.id.replace('view-', '') : currentViewId;
+                                if (id === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+                                if (id === 'penduduk' && typeof renderPendudukTable === 'function') renderPendudukTable();
+                                if (id === 'kelahiran' && typeof renderKelahiranTable === 'function') renderKelahiranTable();
+                                if (id === 'pindah' && typeof renderPindahTable === 'function') renderPindahTable();
+                                if (id === 'meninggal' && typeof renderMeninggalTable === 'function') renderMeninggalTable();
+                                if (id === 'laporan' && typeof renderReportPreview === 'function') renderReportPreview();
+                                if (id === 'wilayah' && typeof renderWilayahTable === 'function') renderWilayahTable();
+                                if (id === 'pengguna' && typeof renderUserTable === 'function') renderUserTable();
                             }
                         }
                     } catch (parseErr) {
