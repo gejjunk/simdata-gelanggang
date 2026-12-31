@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Data Penduduk Terpadu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styling for printing reports */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-900 via-primary-800 to-slate-900 p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-primary-700 p-6 text-center text-white">
+                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
+                    <i class="fa-solid fa-users-rectangle text-3xl text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight" id="login-app-title">SIMDATA PENDUDUK</h1>
+                <p class="text-primary-100 text-sm mt-1" id="login-region-subtitle">Sistem Informasi & Administrasi Kependudukan</p>
+            </div>
+            <form id="login-form" class="p-6 sm:p-8 space-y-5">
+                <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Username atau password salah!</span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="text" id="login-username" required placeholder="Masukkan username" 
+                            class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="password" id="login-password" required placeholder="Masukkan password" 
+                            class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+                </button>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500 text-center">
+                    <p class="font-semibold text-slate-600 mb-1">Akun Demo Tersedia:</p>
+                    <p>Admin: <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">admin</span> / <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">admin123</span></p>
+                    <p class="mt-1">Operator: <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">operator</span> / <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">123456</span></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP LAYOUT ==================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col md:flex-row">
+        
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-primary-800 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow-md no-print">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="p-2 -ml-2 rounded-lg hover:bg-primary-700">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <span class="font-bold text-lg truncate" id="mobile-header-title">SIMDATA</span>
+            </div>
+            <button onclick="toggleFullscreen()" class="p-2 rounded-lg hover:bg-primary-700" title="Full Layar">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden no-print"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-64 bg-primary-900 text-white flex flex-col z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl no-print">
+            <div class="p-5 border-b border-primary-800 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-landmark text-xl text-primary-100"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h2 class="font-bold text-base truncate" id="sidebar-app-title">SIMDATA</h2>
+                    <p class="text-xs text-primary-200 truncate" id="sidebar-region-name">Desa Contoh</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+                <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+                </button>
+                <button onclick="navigate('penduduk')" data-nav="penduduk" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-users w-5 text-center"></i> Data Penduduk
+                </button>
+                
+                <div class="pt-3 pb-1 px-4 text-xs font-semibold text-primary-300 uppercase tracking-wider">Mutasi Warga</div>
+                <button onclick="navigate('kelahiran')" data-nav="kelahiran" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-baby w-5 text-center"></i> Penduduk Melahirkan
+                </button>
+                <button onclick="navigate('pindah')" data-nav="pindah" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-truck-moving w-5 text-center"></i> Penduduk Pindah
+                </button>
+                <button onclick="navigate('meninggal')" data-nav="meninggal" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-ribbon w-5 text-center"></i> Penduduk Meninggal
+                </button>
+
+                <div class="pt-3 pb-1 px-4 text-xs font-semibold text-primary-300 uppercase tracking-wider">Sistem</div>
+                <button onclick="navigate('wilayah')" data-nav="wilayah" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-map-location-dot w-5 text-center"></i> Wilayah (Dusun & RT)
+                </button>
+                <button onclick="navigate('laporan')" data-nav="laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-print w-5 text-center"></i> Cetak Laporan
+                </button>
+                <button onclick="navigate('pengaturan')" data-nav="pengaturan" class="nav-btn admin-only w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-gears w-5 text-center"></i> Identitas Wilayah
+                </button>
+                <button onclick="navigate('pengguna')" data-nav="pengguna" class="nav-btn admin-only w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-user-shield w-5 text-center"></i> Pengguna & Akses
+                </button>
+                <button onclick="navigate('panduan')" data-nav="panduan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-book-open w-5 text-center"></i> Panduan Penggunaan
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-primary-800">
+                <div class="flex items-center gap-3 mb-3 px-2">
+                    <div class="w-9 h-9 rounded-full bg-primary-700 flex items-center justify-center font-bold text-sm" id="user-avatar">A</div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold truncate" id="user-display-name">Admin</p>
+                        <p class="text-xs text-primary-300 capitalize" id="user-display-role">Administrator</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleFullscreen()" class="flex-1 bg-primary-800 hover:bg-primary-700 py-2 px-3 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5" title="Mode Full Layar">
+                        <i class="fa-solid fa-expand"></i> Full
+                    </button>
+                    <button onclick="logout()" class="flex-1 bg-red-600/80 hover:bg-red-600 py-2 px-3 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto w-full">
+            
+            <!-- Top Bar (Desktop) -->
+            <div class="hidden md:flex items-center justify-between mb-6 pb-4 border-b border-slate-200 no-print">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800" id="page-title">Dashboard</h1>
+                    <p class="text-sm text-slate-500" id="page-subtitle">Ringkasan data kependudukan terkini</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="cloud-sync-badge" class="text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud text-slate-400"></i> Menghubungkan...
+                    </span>
+                    <span class="text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200 px-3 py-1.5 rounded-full" id="current-date-badge">
+                        <i class="fa-regular fa-calendar mr-1"></i> -
+                    </span>
+                    <span class="text-xs font-bold px-3 py-1.5 rounded-full border" id="header-role-badge">
+                        -
+                    </span>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW: DASHBOARD ==================== -->
+            <section id="view-dashboard" class="app-view space-y-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">Total Penduduk Aktif</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1" id="stat-total">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">Kelahiran Tercatat</p>
+                            <h3 class="text-3xl font-bold text-blue-600 mt-1" id="stat-lahir">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-baby"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">Penduduk Pindah</p>
+                            <h3 class="text-3xl font-bold text-amber-600 mt-1" id="stat-pindah">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-truck-moving"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">Meninggal Dunia</p>
+                            <h3 class="text-3xl font-bold text-rose-600 mt-1" id="stat-meninggal">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-ribbon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gender & Region Info -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
+                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-venus-mars text-primary-600"></i> Komposisi Jenis Kelamin
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="bg-sky-50 p-4 rounded-xl border border-sky-100 text-center">
+                                <i class="fa-solid fa-person text-3xl text-sky-600 mb-1"></i>
+                                <p class="text-sm text-sky-700 font-medium">Laki-laki</p>
+                                <p class="text-2xl font-bold text-sky-900" id="stat-laki">0</p>
+                            </div>
+                            <div class="bg-pink-50 p-4 rounded-xl border border-pink-100 text-center">
+                                <i class="fa-solid fa-person-dress text-3xl text-pink-600 mb-1"></i>
+                                <p class="text-sm text-pink-700 font-medium">Perempuan</p>
+                                <p class="text-2xl font-bold text-pink-900" id="stat-perempuan">0</p>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden flex">
+                            <div id="bar-laki" class="bg-sky-500 h-4 transition-all duration-500" style="width: 50%"></div>
+                            <div id="bar-perempuan" class="bg-pink-500 h-4 transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-500 mt-2">
+                            <span id="pct-laki">Laki-laki: 0%</span>
+                            <span id="pct-perempuan">Perempuan: 0%</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-primary-600"></i> Identitas Wilayah
+                        </h3>
+                        <div class="space-y-3 text-sm" id="dashboard-region-info">
+                            <!-- Filled via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: DATA PENDUDUK ==================== -->
+            <section id="view-penduduk" class="app-view hidden space-y-5">
+                <!-- Action & Filter Bar -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <h2 class="text-lg font-bold text-slate-800">Daftar Data Penduduk</h2>
+                        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                            <button onclick="openScanKKModal()" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Scan Foto KK
+                            </button>
+                            <input type="file" id="import-csv-input" accept=".csv" class="hidden" onchange="importFromCSV(event)">
+                            <button onclick="document.getElementById('import-csv-input').click()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-import"></i> Import Excel
+                            </button>
+                            <button onclick="exportToCSV('penduduk')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-excel"></i> Export Excel
+                            </button>
+                            <button onclick="openPendudukModal()" class="flex-1 sm:flex-none bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> Tambah Penduduk
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search & All Filters (Sesuai Screenshot) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                        <div class="sm:col-span-2 lg:col-span-2 relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                            <input type="text" id="filter-search" oninput="renderPendudukTable()" placeholder="Cari Nama, NIK, atau No. KK..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <select id="filter-dusun" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Dusun</option>
+                        </select>
+                        <select id="filter-rt" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua RT</option>
+                        </select>
+                        <select id="filter-jk" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Jenis Kelamin</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                        <select id="filter-agama" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Agama</option>
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen">Kristen</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                        </select>
+                        <select id="filter-pendidikan" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Pendidikan</option>
+                            <option value="Belum Sekolah">Belum Sekolah</option>
+                            <option value="SD/Sederajat">SD/Sederajat</option>
+                            <option value="SMP/Sederajat">SMP/Sederajat</option>
+                            <option value="SMA/SMK">SMA/SMK</option>
+                            <option value="Diploma/D3">Diploma/D3</option>
+                            <option value="Sarjana/S1">Sarjana/S1</option>
+                            <option value="Pasca Sarjana/S2">Pasca Sarjana/S2</option>
+                        </select>
+                        <select id="filter-pekerjaan" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Pekerjaan</option>
+                            <option value="Petani">Petani</option>
+                            <option value="Wiraswasta">Wiraswasta</option>
+                            <option value="PNS/TNI/Polri">PNS/TNI/Polri</option>
+                            <option value="Karyawan Swasta">Karyawan Swasta</option>
+                            <option value="Pelajar/Mahasiswa">Pelajar/Mahasiswa</option>
+                            <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
+                            <option value="Belum Bekerja">Belum Bekerja</option>
+                        </select>
+                        <select id="filter-status-keluarga" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Status Keluarga</option>
+                            <option value="Kepala Keluarga">Kepala Keluarga</option>
+                            <option value="Istri">Istri</option>
+                            <option value="Anak">Anak</option>
+                            <option value="Famili Lain">Famili Lain</option>
+                        </select>
+                        <select id="filter-kawin" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Status Nikah</option>
+                            <option value="Belum Kawin">Belum Kawin</option>
+                            <option value="Kawin">Kawin</option>
+                            <option value="Cerai Hidup">Cerai Hidup</option>
+                            <option value="Cerai Mati">Cerai Mati</option>
+                        </select>
+                        <select id="filter-tinggal" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Tempat Tinggal</option>
+                            <option value="Tetap">Tetap</option>
+                            <option value="Sementara">Sementara</option>
+                            <option value="Kos/Kontrak">Kos/Kontrak</option>
+                        </select>
+                        <select id="filter-wn" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Kewarganegaraan</option>
+                            <option value="WNI">WNI</option>
+                            <option value="WNA">WNA</option>
+                        </select>
+                        <select id="filter-bansos" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="">Semua Status Bansos</option>
+                            <option value="Penerima">Penerima</option>
+                            <option value="Non-Penerima">Non-Penerima</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table Data Penduduk -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3 whitespace-nowrap">NIK</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Nama Lengkap</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">L/P</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Dusun</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">RT</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status Keluarga</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Pendidikan</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Pekerjaan</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Bansos</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="penduduk-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="penduduk-empty" class="hidden p-8 text-center text-slate-400">
+                        <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
+                        <p class="text-sm">Tidak ada data penduduk yang cocok dengan filter.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: KELAHIRAN ==================== -->
+            <section id="view-kelahiran" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Melahirkan</h2>
+                        <p class="text-xs text-slate-500">Data kelahiran yang ditambahkan akan otomatis masuk ke daftar Penduduk Aktif.</p>
+                    </div>
+                    <button onclick="openModal('modal-kelahiran')" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Kelahiran
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tgl Lahir</th>
+                                <th class="px-4 py-3">Nama Bayi</th>
+                                <th class="px-4 py-3">L/P</th>
+                                <th class="px-4 py-3">Nama Ibu</th>
+                                <th class="px-4 py-3">No. KK</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kelahiran-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: PINDAH ==================== -->
+            <section id="view-pindah" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Pindah</h2>
+                        <p class="text-xs text-slate-500">Catatan perpindahan warga masuk maupun keluar wilayah.</p>
+                    </div>
+                    <button onclick="openModal('modal-pindah')" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Pindah
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Jenis</th>
+                                <th class="px-4 py-3">NIK / Nama</th>
+                                <th class="px-4 py-3">Alamat Asal/Tujuan</th>
+                                <th class="px-4 py-3">Alasan</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pindah-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: MENINGGAL ==================== -->
+            <section id="view-meninggal" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Meninggal</h2>
+                        <p class="text-xs text-slate-500">Dokumentasi warga yang telah meninggal dunia secara rapi.</p>
+                    </div>
+                    <button onclick="openModal('modal-meninggal')" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Kematian
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">NIK / Nama</th>
+                                <th class="px-4 py-3">Penyebab</th>
+                                <th class="px-4 py-3">Pemakaman</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meninggal-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: CETAK LAPORAN ==================== -->
+            <section id="view-laporan" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Cetak Laporan Otomatis</h2>
+                        <p class="text-xs text-slate-500">Pilih jenis laporan lalu klik Cetak atau Export ke Excel.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <select id="report-type" onchange="renderReportPreview()" class="flex-1 sm:flex-none px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none">
+                            <option value="penduduk">Buku Induk Penduduk</option>
+                            <option value="kk">Rekap Kartu Keluarga (KK)</option>
+                            <option value="umur">Statistik Kelompok Umur</option>
+                            <option value="pemilih">Daftar Pemilih (Usia >= 17 Thn)</option>
+                            <option value="mutasi">Rekap Mutasi Bulanan</option>
+                            <option value="kelahiran">Laporan Kelahiran</option>
+                            <option value="pindah">Laporan Penduduk Pindah</option>
+                            <option value="meninggal">Laporan Penduduk Meninggal</option>
+                        </select>
+                        <button onclick="exportToCSV(document.getElementById('report-type').value)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i> Excel
+                        </button>
+                        <button onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Paper Area -->
+                <div id="print-area" class="bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-slate-200 max-w-4xl mx-auto">
+                    <div class="flex items-center justify-center gap-4 border-b-4 border-double border-slate-800 pb-4 mb-6 text-center">
+                        <img id="kop-logo-img" src="" alt="Logo" class="w-16 h-16 object-contain hidden">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider" id="kop-kabupaten">PEMERINTAH KABUPATEN</h3>
+                            <h2 class="text-base sm:text-lg font-bold uppercase" id="kop-kecamatan">KECAMATAN</h2>
+                            <h1 class="text-xl sm:text-2xl font-extrabold uppercase" id="kop-desa">DESA</h1>
+                            <p class="text-xs text-slate-600 mt-1" id="kop-alamat">Alamat Kantor Desa</p>
+                        </div>
+                    </div>
+                    <h4 class="text-center font-bold text-base underline mb-4" id="report-title">LAPORAN DATA PENDUDUK</h4>
+                    <div id="report-content" class="overflow-x-auto"></div>
+                    <div class="mt-10 flex justify-end">
+                        <div class="text-center text-sm w-56">
+                            <p id="ttd-tanggal">-</p>
+                            <p class="mt-1">Kepala Desa / Lurah,</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline" id="ttd-nama">-</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: PENGATURAN IDENTITAS & LOGO ==================== -->
+            <section id="view-pengaturan" class="app-view hidden space-y-5">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-3xl">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-gears text-primary-600"></i> Pengaturan Identitas Wilayah & Logo
+                    </h2>
+                    <form id="form-pengaturan" class="space-y-4">
+                        <!-- Upload Logo (Sesuai Screenshot) -->
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="w-16 h-16 rounded-xl bg-white border border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="set-logo-preview" src="" class="w-full h-full object-contain hidden">
+                                <i id="set-logo-icon" class="fa-solid fa-image text-2xl text-slate-300"></i>
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Atur Logo Wilayah / Desa</label>
+                                <input type="file" id="set-logo-input" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Nama Aplikasi</label>
+                                <input type="text" id="set-app-title" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Desa / Kelurahan</label>
+                                <input type="text" id="set-desa" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">RT / RW</label>
+                                <input type="text" id="set-rtrw" placeholder="Contoh: RT 01 / RW 02" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Kecamatan</label>
+                                <input type="text" id="set-kecamatan" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Kabupaten / Kota</label>
+                                <input type="text" id="set-kabupaten" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Nama Kepala Desa / Lurah</label>
+                                <input type="text" id="set-kepala" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+                            </div>
+                        </div>
+                        <div class="p-4 bg-primary-50/70 rounded-xl border border-primary-100 space-y-3">
+                            <h3 class="text-sm font-bold text-primary-900 flex items-center gap-2">
+                                <i class="fa-solid fa-sliders"></i> Aturan Pembagian Wilayah
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Wilayah</label>
+                                    <select id="set-mode-wilayah" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="dusun">Menggunakan Dusun / Lingkungan</option>
+                                        <option value="rw">Langsung RW (Tanpa Dusun)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sebutan Sub-Wilayah</label>
+                                    <select id="set-sebutan-wilayah" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="Dusun">Dusun</option>
+                                        <option value="Lingkungan">Lingkungan</option>
+                                        <option value="Banjar">Banjar</option>
+                                        <option value="Jorong">Jorong</option>
+                                        <option value="Kampung">Kampung</option>
+                                        <option value="RW">RW</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Alamat Kantor Lengkap</label>
+                            <textarea id="set-alamat" rows="2" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: PENGGUNA & HAK AKSES ==================== -->
+            <section id="view-pengguna" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Pengaturan Pengguna & Hak Akses</h2>
+                        <p class="text-xs text-slate-500">Admin memiliki akses penuh, sedangkan Operator hanya mengelola data kependudukan.</p>
+                    </div>
+                    <button onclick="openModal('modal-user')" class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Nama Lengkap</th>
+                                <th class="px-4 py-3">Username</th>
+                                <th class="px-4 py-3">Hak Akses</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: PANDUAN PENGGUNAAN ==================== -->
+            <section id="view-panduan" class="app-view hidden space-y-5">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-4xl space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-primary-600"></i> Panduan Penggunaan Aplikasi
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">Ikuti langkah-langkah berikut untuk memaksimalkan pengelolaan data kependudukan.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-1 text-primary-600 mr-1"></i> Atur Identitas & Aturan Wilayah</h3>
+                            <p class="text-slate-600">Masuk ke menu <b>Identitas Wilayah</b> (khusus Admin) untuk mengubah nama desa, logo, mode <b>Dusun/RW</b>, serta sebutan wilayah (Dusun, Lingkungan, Banjar, Jorong, dll).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-2 text-primary-600 mr-1"></i> Kelola Data Penduduk</h3>
+                            <p class="text-slate-600">Gunakan menu <b>Data Penduduk</b> untuk menambah, mengubah, dan memfilter data berdasarkan 10+ kategori (Pendidikan, Pekerjaan, Bansos, Agama, Status Nikah, dll).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-3 text-primary-600 mr-1"></i> Mutasi Otomatis</h3>
+                            <p class="text-slate-600">Catat <b>Kelahiran, Pindah, dan Meninggal</b> di menu Mutasi Warga. Setiap kelahiran baru otomatis ditambahkan ke daftar penduduk aktif.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-4 text-primary-600 mr-1"></i> Cetak Laporan & Export Excel</h3>
+                            <p class="text-slate-600">Buka menu <b>Cetak Laporan</b> untuk mencetak Buku Induk, Rekap KK, Kelompok Umur, Daftar Pemilih (DPT), atau mengunduhnya ke Excel (.csv).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: WILAYAH (DUSUN & RT) ==================== -->
+            <section id="view-wilayah" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Daftar Pekadusan, Dusun & RT</h2>
+                        <p class="text-xs text-slate-500">Data wilayah kerja Ketua RT Desa Gelanggang, Kec. Sakra Timur beserta jumlah KK & warga otomatis.</p>
+                    </div>
+                    <button onclick="openWilayahModal()" class="admin-only w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Tambah RT / Wilayah
+                    </button>
+                </div>
+
+                <!-- Rekapitulasi per Dusun / Kadus -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple text-primary-600"></i> Rekapitulasi KK & Warga per Dusun / Kadus
+                    </h3>
+                    <div id="dusun-rekap-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">Dusun / Pekadusan</th>
+                                <th class="px-4 py-3 whitespace-nowrap">No. RT</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Nama Ketua RT</th>
+                                <th class="px-4 py-3">Wilayah Kerja (Gubuk)</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">Jml KK</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">Jml Warga</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wilayah-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Modal Tambah/Edit Wilayah / RT -->
+    <div id="modal-wilayah" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-primary-700 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold" id="modal-wilayah-title">Tambah Data RT / Dusun</h3>
+                <button onclick="closeModal('modal-wilayah')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-wilayah" class="p-6 space-y-4">
+                <input type="hidden" id="w-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Dusun *</label>
+                    <input type="text" id="w-dusun" required placeholder="Contoh: GELANGGANG BOWOH" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. RT *</label>
+                    <input type="text" id="w-rt" required placeholder="Contoh: 26" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ketua RT *</label>
+                    <input type="text" id="w-nama-rt" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Wilayah Kerja (Gubuk)</label>
+                    <input type="text" id="w-kerja" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-wilayah')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Scan Foto KK (AI OCR) -->
+    <div id="modal-scan-kk" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <h3 class="font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Scan Foto Kartu Keluarga (AI)
+                </h3>
+                <button onclick="closeModal('modal-scan-kk')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Dusun Tujuan</label>
+                        <select id="scan-dusun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih RT Tujuan</label>
+                        <select id="scan-rt" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Pilihan Sumber Foto: Kamera atau Galeri -->
+                <input type="file" id="scan-kk-camera" accept="image/*" capture="environment" class="hidden" onchange="handleScanKKUpload(event)">
+                <input type="file" id="scan-kk-gallery" accept="image/*" class="hidden" onchange="handleScanKKUpload(event)">
+
+                <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 rounded-2xl p-5 text-center space-y-3">
+                    <div id="scan-placeholder" class="space-y-3">
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button type="button" onclick="openLiveCamera()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Ambil dari Kamera
+                            </button>
+                            <button type="button" onclick="document.getElementById('scan-kk-gallery').click()" class="bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-300 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-images"></i> Pilih dari Galeri
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500">Pastikan teks pada foto KK terlihat jelas dan tidak buram.</p>
+                    </div>
+
+                    <!-- Live Camera View -->
+                    <div id="live-camera-box" class="hidden space-y-3">
+                        <video id="live-camera-video" autoplay playsinline class="w-full max-h-64 bg-black rounded-xl object-cover mx-auto"></video>
+                        <canvas id="live-camera-canvas" class="hidden"></canvas>
+                        <div class="flex justify-center gap-2">
+                            <button type="button" onclick="captureLivePhoto()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2">
+                                <i class="fa-solid fa-circle-dot"></i> Jepret Foto
+                            </button>
+                            <button type="button" onclick="stopLiveCamera()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <img id="scan-preview-img" src="" class="max-h-48 mx-auto rounded-xl shadow-sm hidden object-contain">
+                    <div id="scan-reupload-btns" class="hidden flex justify-center gap-2 pt-1">
+                        <button type="button" onclick="openLiveCamera()" class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-1.5 rounded-lg font-medium"><i class="fa-solid fa-camera mr-1"></i> Foto Ulang</button>
+                        <button type="button" onclick="document.getElementById('scan-kk-gallery').click()" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg font-medium"><i class="fa-solid fa-images mr-1"></i> Ganti dari Galeri</button>
+                    </div>
+                </div>
+
+                <div id="scan-loading" class="hidden text-center py-4 space-y-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-600"></i>
+                    <p class="text-sm font-medium text-indigo-800">Sedang membaca data Kartu Keluarga dengan AI...</p>
+                </div>
+
+                <div id="scan-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-xl"></div>
+
+                <div id="scan-result-area" class="hidden space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <h4 class="text-sm font-bold text-slate-800">Hasil Pembacaan (<span id="scan-count">0</span> Anggota)</h4>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-semibold text-slate-600 whitespace-nowrap">No. KK:</label>
+                            <input type="text" id="scan-kk-input-edit" oninput="updateScanKKNumber(this.value)" placeholder="16 digit No. KK" class="px-2.5 py-1 text-xs font-mono border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-indigo-500 w-44">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Anda dapat langsung mengedit teks di tabel bawah ini agar sesuai dengan foto KK.</p>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left min-w-[600px]">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2">NIK</th>
+                                    <th class="p-2">Nama Lengkap</th>
+                                    <th class="p-2 w-16">L/P</th>
+                                    <th class="p-2">Tgl Lahir</th>
+                                    <th class="p-2">Status Keluarga</th>
+                                    <th class="p-2 w-10 text-center">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scan-result-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeModal('modal-scan-kk')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm">Batal</button>
+                <button type="button" id="btn-save-scan" onclick="saveScannedKK()" disabled class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Semua ke Data Penduduk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Penduduk -->
+    <div id="modal-penduduk" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-primary-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <h3 class="font-bold" id="modal-penduduk-title">Tambah Data Penduduk</h3>
+                <button onclick="closeModal('modal-penduduk')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-penduduk" class="p-6 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="p-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">NIK *</label>
+                        <input type="text" id="p-nik" required placeholder="16 digit NIK" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. KK *</label>
+                        <input type="text" id="p-kk" required placeholder="16 digit No. KK" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+                        <input type="text" id="p-nama" required placeholder="Nama sesuai KTP/KK" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin *</label>
+                        <select id="p-jk" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir *</label>
+                        <input type="date" id="p-tgl-lahir" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Agama</label>
+                        <select id="p-agama" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen">Kristen</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status dalam Keluarga</label>
+                        <select id="p-status-keluarga" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Kepala Keluarga">Kepala Keluarga</option>
+                            <option value="Istri">Istri</option>
+                            <option value="Anak">Anak</option>
+                            <option value="Famili Lain">Famili Lain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pendidikan Terakhir</label>
+                        <select id="p-pendidikan" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Belum Sekolah">Belum Sekolah</option>
+                            <option value="SD/Sederajat">SD/Sederajat</option>
+                            <option value="SMP/Sederajat">SMP/Sederajat</option>
+                            <option value="SMA/SMK">SMA/SMK</option>
+                            <option value="Diploma/D3">Diploma/D3</option>
+                            <option value="Sarjana/S1">Sarjana/S1</option>
+                            <option value="Pasca Sarjana/S2">Pasca Sarjana/S2</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pekerjaan</label>
+                        <select id="p-pekerjaan" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Petani">Petani</option>
+                            <option value="Wiraswasta">Wiraswasta</option>
+                            <option value="PNS/TNI/Polri">PNS/TNI/Polri</option>
+                            <option value="Karyawan Swasta">Karyawan Swasta</option>
+                            <option value="Pelajar/Mahasiswa">Pelajar/Mahasiswa</option>
+                            <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
+                            <option value="Belum Bekerja">Belum Bekerja</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Pernikahan</label>
+                        <select id="p-kawin" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Belum Kawin">Belum Kawin</option>
+                            <option value="Kawin">Kawin</option>
+                            <option value="Cerai Hidup">Cerai Hidup</option>
+                            <option value="Cerai Mati">Cerai Mati</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Tempat Tinggal</label>
+                        <select id="p-tinggal" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Tetap">Tetap</option>
+                            <option value="Sementara">Sementara</option>
+                            <option value="Kos/Kontrak">Kos/Kontrak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kewarganegaraan</label>
+                        <select id="p-wn" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="WNI">WNI</option>
+                            <option value="WNA">WNA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Bansos</label>
+                        <select id="p-bansos" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Non-Penerima">Non-Penerima</option>
+                            <option value="Penerima">Penerima</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Dusun</label>
+                        <select id="p-dusun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">RT</label>
+                        <select id="p-rt" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none"></select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-penduduk')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Catat Kelahiran -->
+    <div id="modal-kelahiran" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-blue-700 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold">Catat Kelahiran Baru</h3>
+                <button onclick="closeModal('modal-kelahiran')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-kelahiran" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Bayi *</label>
+                    <input type="text" id="k-nama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin *</label>
+                        <select id="k-jk" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir *</label>
+                        <input type="date" id="k-tgl" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ibu *</label>
+                    <input type="text" id="k-ibu" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. KK *</label>
+                    <input type="text" id="k-kk" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-kelahiran')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Catat Penduduk Pindah -->
+    <div id="modal-pindah" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold">Catat Penduduk Pindah</h3>
+                <button onclick="closeModal('modal-pindah')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-pindah" class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pindah *</label>
+                        <select id="pd-jenis" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                            <option value="Masuk">Masuk</option>
+                            <option value="Keluar">Keluar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+                        <input type="date" id="pd-tgl" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / Nama Penduduk *</label>
+                    <input type="text" id="pd-nama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Asal / Tujuan *</label>
+                    <input type="text" id="pd-alamat" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alasan Pindah</label>
+                    <input type="text" id="pd-alasan" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-pindah')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Catat Penduduk Meninggal -->
+    <div id="modal-meninggal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-rose-600 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold">Catat Kematian Penduduk</h3>
+                <button onclick="closeModal('modal-meninggal')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-meninggal" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Meninggal *</label>
+                    <input type="date" id="m-tgl" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIK / Nama Lengkap *</label>
+                    <input type="text" id="m-nama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Penyebab</label>
+                    <input type="text" id="m-penyebab" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Pemakaman</label>
+                    <input type="text" id="m-makam" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-meninggal')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pengguna -->
+    <div id="modal-user" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-primary-700 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold">Tambah Pengguna Baru</h3>
+                <button onclick="closeModal('modal-user')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-user" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="u-nama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username *</label>
+                    <input type="text" id="u-username" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password *</label>
+                    <input type="password" id="u-password" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Hak Akses *</label>
+                    <select id="u-role" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                        <option value="operator">Operator</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail Biodata Warga -->
+    <div id="modal-detail-warga" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-primary-800 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg font-bold" id="dw-avatar">W</div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight" id="dw-nama-header">Detail Warga</h3>
+                        <p class="text-xs text-primary-100 font-mono" id="dw-nik-header">NIK: -</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-detail-warga')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-5 overflow-y-auto flex-1">
+                <div id="dw-biodata-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+                <div class="pt-3 border-t border-slate-200">
+                    <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-people-roof text-primary-600"></i> Anggota dalam 1 Kartu Keluarga (KK)
+                    </h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2">NIK</th>
+                                    <th class="p-2">Nama Lengkap</th>
+                                    <th class="p-2">L/P</th>
+                                    <th class="p-2">Status Keluarga</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dw-kk-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2 shrink-0">
+                <button type="button" id="dw-btn-edit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Data
+                </button>
+                <button type="button" onclick="closeModal('modal-detail-warga')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Daftar KK per Dusun / RT -->
+    <div id="modal-daftar-kk" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-sky-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-people-roof"></i> <span id="dkk-title">Daftar Kartu Keluarga</span>
+                    </h3>
+                    <p class="text-xs text-sky-100 mt-0.5" id="dkk-subtitle">-</p>
+                </div>
+                <button onclick="closeModal('modal-daftar-kk')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="dkk-content" class="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50"></div>
+            <div class="p-4 border-t border-slate-200 bg-white flex justify-end shrink-0">
+                <button type="button" onclick="closeModal('modal-daftar-kk')" class="px-5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm transition-all">
+        <i class="fa-solid fa-circle-check text-primary-400"></i>
+        <span id="toast-msg">Berhasil!</span>
+    </div>
+
+    <script>
+        // ==================== DEFAULT DATA & STORAGE ====================
+        const DEFAULT_STATE = {
+            settings: {
+                appTitle: 'SIMDATA PENDUDUK',
+                desa: 'Desa Gelanggang',
+                rtrw: 'RT 01 / RW 01',
+                kecamatan: 'Kecamatan Sakra Timur',
+                kabupaten: 'Kabupaten Lombok Timur',
+                kepala: 'SUGIANTO',
+                alamat: 'Jl. Raya Gelanggang No. 12, Lombok Timur, NTB',
+                modeWilayah: 'dusun',
+                sebutanWilayah: 'Dusun'
+            },
+            wilayah: [
+                { id: 1, dusun: 'GELANGGANG BOWOH', rt: '01', namaRt: 'MUKSIN', wilayahKerja: 'GELANGGANG BOWOH ATAS' },
+                { id: 2, dusun: 'GELANGGANG BOWOH', rt: '02', namaRt: 'ABDUL AZIZ', wilayahKerja: 'GELANGGANG BOWOH GEDENG DESE & BATU NGERENG' },
+                { id: 3, dusun: 'GELANGGANG BOWOH', rt: '03', namaRt: 'H. SHOPIAN HADI', wilayahKerja: 'GELANGGANG BOWOH DEREK & PANCORAN' },
+                { id: 4, dusun: 'GELANGGANG BARAT', rt: '04', namaRt: 'MASKAR', wilayahKerja: 'REPOK BANGKET & DASAN JATI' },
+                { id: 5, dusun: 'GELANGGANG BARAT', rt: '05', namaRt: 'SIRAJUDIN', wilayahKerja: 'DASAN JATI, LENGKOK BOROK & MONTONG KELOR' },
+                { id: 6, dusun: 'SEGARE KATON', rt: '06', namaRt: 'MUSTAPA', wilayahKerja: 'KEBUN MANGGIS, DASAN BELEK & PENYENGKEH' },
+                { id: 7, dusun: 'SEGARE KATON', rt: '07', namaRt: 'JATI', wilayahKerja: 'BAGEK MATENG' },
+                { id: 8, dusun: 'SEGARE KATON', rt: '08', namaRt: 'H. SAHRUN MAKRIF', wilayahKerja: 'SEGARE KATON, PENEPI, KAMPU, PENYELAK, SOMBE & DASAN TERENG' },
+                { id: 9, dusun: 'SEGARE KATON', rt: '09', namaRt: 'M. SALEH', wilayahKerja: 'TANGGAK, BATU RIMPANG, CERENGET' },
+                { id: 10, dusun: 'GELANGGANG TIMUR', rt: '10', namaRt: 'NURTIM', wilayahKerja: 'MBUNG TAMPENG, NYAMBE & MONTONG GOCEK' },
+                { id: 11, dusun: 'GELANGGANG TIMUR', rt: '11', namaRt: 'AIMUN', wilayahKerja: 'PERESAK, TANAK BEAK & BAGEK TANGGAL' },
+                { id: 12, dusun: 'MANDIK', rt: '12', namaRt: 'SAPAR', wilayahKerja: 'GERISAK, GUBUK GOA' },
+                { id: 13, dusun: 'MANDIK', rt: '13', namaRt: 'H. MARIONO', wilayahKerja: 'MANDIK DAYE' },
+                { id: 14, dusun: 'MANDIK', rt: '14', namaRt: 'MUHAMAD NASIR', wilayahKerja: 'MANDIK, RAU & MANDIK LAUQ GATI' },
+                { id: 15, dusun: 'MANDIK', rt: '15', namaRt: 'LALU SAHIRUDIN', wilayahKerja: 'MANDIK BATU' },
+                { id: 16, dusun: 'MANDIK', rt: '16', namaRt: 'ARDI JULIO', wilayahKerja: 'MONTONG UGUK, GUBUK RURUNG, GUBUK INPRES & MT. SELAPARANG' },
+                { id: 17, dusun: 'ORONG TANDING', rt: '17', namaRt: 'SULMAN', wilayahKerja: 'MANDIK OLO, ORONG TANDING & MANDIK GEREPEK' },
+                { id: 18, dusun: 'ORONG TANDING', rt: '18', namaRt: 'USMAN', wilayahKerja: 'TANJAH ANJAH' },
+                { id: 19, dusun: 'ORONG TANDING', rt: '19', namaRt: 'SARKIN JUNAIDI', wilayahKerja: 'PERESAK & DASAN IMBE' },
+                { id: 20, dusun: 'TENIKI', rt: '20', namaRt: 'ABDUL KADIR', wilayahKerja: 'LENGKOQ RAS & TENIKI BARAT' },
+                { id: 21, dusun: 'TENIKI', rt: '21', namaRt: 'HAIRIL SANTONI', wilayahKerja: 'TENIKI TIMUR & MONTONG SARI LAUQ RURUNG' },
+                { id: 22, dusun: 'TENIKI', rt: '22', namaRt: 'SUPRIADI / EDI', wilayahKerja: 'BATU BANGKE, DAYE MASJID & MONTONG SARI DAYE RURUNG' },
+                { id: 23, dusun: 'DASAN BARU', rt: '23', namaRt: 'HASIM', wilayahKerja: 'DASAN BARU' },
+                { id: 24, dusun: 'DASAN BARU', rt: '24', namaRt: 'SAHIDUN', wilayahKerja: 'KELOKO, SARI AGUNG & MONTONG ASEM' },
+                { id: 25, dusun: 'DASAN BARU', rt: '25', namaRt: 'H. MUSTAMIN', wilayahKerja: 'DASAN BILE & CENGOK' }
+            ],
+            users: [
+                { id: 1, name: 'Administrator', username: 'admin', password: '123', role: 'admin' },
+                { id: 2, name: 'Operator Desa', username: 'operator', password: '123', role: 'operator' }
+            ],
+            penduduk: [
+                { id: 1, nik: '5203091205850001', kk: '5203090101100001', nama: 'Budi Santoso', jk: 'L', tglLahir: '1985-05-12', statusKeluarga: 'Kepala Keluarga', pendidikan: 'SMA/SMK', pekerjaan: 'Wiraswasta', agama: 'Islam', status: 'Aktif' },
+                { id: 2, nik: '5203095508880002', kk: '5203090101100001', nama: 'Siti Aminah', jk: 'P', tglLahir: '1988-08-15', statusKeluarga: 'Istri', pendidikan: 'Sarjana/S1', pekerjaan: 'Ibu Rumah Tangga', agama: 'Islam', status: 'Aktif' },
+                { id: 3, nik: '5203090101120003', kk: '5203090101100001', nama: 'Rizky Pratama', jk: 'L', tglLahir: '2012-01-01', statusKeluarga: 'Anak', pendidikan: 'SMP/Sederajat', pekerjaan: 'Pelajar/Mahasiswa', agama: 'Islam', status: 'Aktif' },
+                { id: 4, nik: '5203092003920004', kk: '5203090202150002', nama: 'Lalu Hendra', jk: 'L', tglLahir: '1992-03-20', statusKeluarga: 'Kepala Keluarga', pendidikan: 'Sarjana/S1', pekerjaan: 'PNS/TNI/Polri', agama: 'Islam', status: 'Aktif' }
+            ],
+            kelahiran: [],
+            pindah: [],
+            meninggal: []
+        };
+
+        // Ensure demo credentials match login box
+        DEFAULT_STATE.users[0].password = 'admin123';
+        DEFAULT_STATE.users[1].password = '123456';
+
+        let appData = JSON.parse(localStorage.getItem('simdata_penduduk_v1')) || DEFAULT_STATE;
+        if (!appData.wilayah || appData.wilayah.length === 0) {
+            appData.wilayah = DEFAULT_STATE.wilayah;
+        }
+        let currentUser = null;
+
+        function saveData() {
+            localStorage.setItem('simdata_penduduk_v1', JSON.stringify(appData));
+            if (typeof window.syncToFirebase === 'function') {
+                window.syncToFirebase(appData);
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // ==================== AUTHENTICATION ====================
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            const found = appData.users.find(user => user.username === u && user.password === p);
+            
+            if (found) {
+                currentUser = found;
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                initApp();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+        }
+
+        // ==================== APP INIT & NAVIGATION ====================
+        function initApp() {
+            // Update user info
+            document.getElementById('user-display-name').textContent = currentUser.name;
+            document.getElementById('user-display-role').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Operator';
+            document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+            // Access control
+            document.querySelectorAll('.admin-only').forEach(el => {
+                if (currentUser.role !== 'admin') el.classList.add('hidden');
+                else el.classList.remove('hidden');
+            });
+
+            // Header role badge
+            const roleBadge = document.getElementById('header-role-badge');
+            if (roleBadge) {
+                if (currentUser.role === 'admin') {
+                    roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200';
+                    roleBadge.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i> ADMIN (Akses Penuh)';
+                } else {
+                    roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200';
+                    roleBadge.innerHTML = '<i class="fa-solid fa-user-pen mr-1"></i> OPERATOR (Tidak Bisa Hapus Data)';
+                }
+            }
+
+            // Date badge
+            document.getElementById('current-date-badge').innerHTML = `<i class="fa-regular fa-calendar mr-1"></i> ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+            applySettingsUI();
+            populateWilayahDropdowns();
+            navigate('dashboard');
+        }
+
+        function applySettingsUI() {
+            const s = appData.settings;
+            document.getElementById('login-app-title').textContent = s.appTitle;
+            document.getElementById('login-region-subtitle').textContent = `${s.desa} - ${s.kecamatan}`;
+            document.getElementById('sidebar-app-title').textContent = s.appTitle;
+            document.getElementById('sidebar-region-name').textContent = s.desa;
+            document.getElementById('mobile-header-title').textContent = s.appTitle;
+
+            // Settings form values
+            document.getElementById('set-app-title').value = s.appTitle;
+            document.getElementById('set-desa').value = s.desa;
+            document.getElementById('set-rtrw').value = s.rtrw;
+            document.getElementById('set-kecamatan').value = s.kecamatan;
+            document.getElementById('set-kabupaten').value = s.kabupaten;
+            document.getElementById('set-kepala').value = s.kepala;
+            document.getElementById('set-alamat').value = s.alamat;
+            if (document.getElementById('set-mode-wilayah')) {
+                document.getElementById('set-mode-wilayah').value = s.modeWilayah || 'dusun';
+                document.getElementById('set-sebutan-wilayah').value = s.sebutanWilayah || 'Dusun';
+            }
+
+            // Logo preview & Kop Surat
+            const logoImg = document.getElementById('kop-logo-img');
+            const setPreview = document.getElementById('set-logo-preview');
+            const setIcon = document.getElementById('set-logo-icon');
+            if (s.logo) {
+                logoImg.src = s.logo;
+                logoImg.classList.remove('hidden');
+                setPreview.src = s.logo;
+                setPreview.classList.remove('hidden');
+                setIcon.classList.add('hidden');
+            } else {
+                logoImg.classList.add('hidden');
+                setPreview.classList.add('hidden');
+                setIcon.classList.remove('hidden');
+            }
+
+            // Kop Surat
+            document.getElementById('kop-kabupaten').textContent = `PEMERINTAH ${s.kabupaten}`;
+            document.getElementById('kop-kecamatan').textContent = s.kecamatan;
+            document.getElementById('kop-desa').textContent = `${s.desa} (${s.rtrw})`;
+            document.getElementById('kop-alamat').textContent = `Alamat: ${s.alamat}`;
+            document.getElementById('ttd-nama').textContent = s.kepala;
+            document.getElementById('ttd-tanggal').textContent = `${s.desa}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                appData.settings.logo = e.target.result;
+                saveData();
+                applySettingsUI();
+                showToast('Logo berhasil diperbarui!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function navigate(viewName) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.classList.add('bg-primary-700', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-primary-700', 'text-white', 'shadow-sm');
+                }
+            });
+
+            const titles = {
+                dashboard: ['Dashboard', 'Ringkasan data kependudukan terkini'],
+                penduduk: ['Data Penduduk', 'Kelola, filter, dan cari data warga'],
+                kelahiran: ['Data Penduduk Melahirkan', 'Pencatatan kelahiran baru secara otomatis'],
+                pindah: ['Data Penduduk Pindah', 'Riwayat perpindahan masuk dan keluar'],
+                meninggal: ['Data Penduduk Meninggal', 'Arsip data warga yang telah meninggal'],
+                laporan: ['Cetak Laporan', 'Cetak laporan resmi dengan kop wilayah otomatis'],
+                pengaturan: ['Identitas Wilayah', 'Konfigurasi nama desa, kepala desa, dan aplikasi'],
+                pengguna: ['Pengguna & Hak Akses', 'Manajemen akun Admin dan Operator'],
+                panduan: ['Panduan Penggunaan', 'Petunjuk lengkap penggunaan aplikasi'],
+                wilayah: ['Wilayah (Dusun & RT)', 'Daftar Pekadusan, Ketua RT, dan Wilayah Kerja']
+            };
+            document.getElementById('page-title').textContent = titles[viewName][0];
+            document.getElementById('page-subtitle').textContent = titles[viewName][1];
+
+            // Render view content
+            if (viewName === 'dashboard') renderDashboard();
+            if (viewName === 'penduduk') renderPendudukTable();
+            if (viewName === 'kelahiran') renderKelahiranTable();
+            if (viewName === 'pindah') renderPindahTable();
+            if (viewName === 'meninggal') renderMeninggalTable();
+            if (viewName === 'laporan') renderReportPreview();
+            if (viewName === 'pengguna') renderUserTable();
+            if (viewName === 'wilayah') renderWilayahTable();
+
+            // Close mobile sidebar if open
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const aktif = appData.penduduk;
+            const total = aktif.length;
+            const laki = aktif.filter(p => p.jk === 'L').length;
+            const perempuan = aktif.filter(p => p.jk === 'P').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-lahir').textContent = appData.kelahiran.length;
+            document.getElementById('stat-pindah').textContent = appData.pindah.length;
+            document.getElementById('stat-meninggal').textContent = appData.meninggal.length;
+
+            document.getElementById('stat-laki').textContent = laki;
+            document.getElementById('stat-perempuan').textContent = perempuan;
+
+            const pctL = total ? Math.round((laki / total) * 100) : 0;
+            const pctP = total ? Math.round((perempuan / total) * 100) : 0;
+            document.getElementById('bar-laki').style.width = `${pctL}%`;
+            document.getElementById('bar-perempuan').style.width = `${pctP}%`;
+            document.getElementById('pct-laki').textContent = `Laki-laki: ${pctL}%`;
+            document.getElementById('pct-perempuan').textContent = `Perempuan: ${pctP}%`;
+
+            const s = appData.settings;
+            document.getElementById('dashboard-region-info').innerHTML = `
+                <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Desa/Kel</span><span class="font-semibold text-right">${s.desa}</span></div>
+                <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">RT / RW</span><span class="font-semibold text-right">${s.rtrw}</span></div>
+                <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Kecamatan</span><span class="font-semibold text-right">${s.kecamatan}</span></div>
+                <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Kabupaten</span><span class="font-semibold text-right">${s.kabupaten}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Kepala Desa</span><span class="font-semibold text-right">${s.kepala}</span></div>
+            `;
+        }
+
+        // ==================== DATA PENDUDUK ====================
+        function populateWilayahDropdowns() {
+            const uniqueDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
+            const uniqueRt = [...new Set(appData.wilayah.map(w => w.rt))];
+
+            const fDusun = document.getElementById('filter-dusun');
+            const pDusun = document.getElementById('p-dusun');
+            const fRt = document.getElementById('filter-rt');
+            const pRt = document.getElementById('p-rt');
+            const sDusun = document.getElementById('scan-dusun');
+            const sRt = document.getElementById('scan-rt');
+
+            if (fDusun) fDusun.innerHTML = '<option value="">Semua Dusun</option>' + uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
+            if (pDusun) pDusun.innerHTML = uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
+            if (sDusun) sDusun.innerHTML = uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
+            if (fRt) fRt.innerHTML = '<option value="">Semua RT</option>' + uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
+            if (pRt) pRt.innerHTML = uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
+            if (sRt) sRt.innerHTML = uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
+        }
+
+        function resetFilters() {
+            ['filter-search', 'filter-dusun', 'filter-rt', 'filter-jk', 'filter-agama', 'filter-pendidikan', 'filter-pekerjaan', 'filter-status-keluarga', 'filter-kawin', 'filter-tinggal', 'filter-wn', 'filter-bansos'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderPendudukTable();
+        }
+
+        function renderPendudukTable() {
+            const q = document.getElementById('filter-search').value.toLowerCase();
+            const fDusun = document.getElementById('filter-dusun').value;
+            const fRt = document.getElementById('filter-rt') ? document.getElementById('filter-rt').value : '';
+            const fJk = document.getElementById('filter-jk').value;
+            const fAgama = document.getElementById('filter-agama').value;
+            const fPend = document.getElementById('filter-pendidikan').value;
+            const fPek = document.getElementById('filter-pekerjaan').value;
+            const fStat = document.getElementById('filter-status-keluarga').value;
+            const fKawin = document.getElementById('filter-kawin').value;
+            const fTinggal = document.getElementById('filter-tinggal').value;
+            const fWn = document.getElementById('filter-wn').value;
+            const fBansos = document.getElementById('filter-bansos').value;
+
+            const filtered = appData.penduduk.filter(p => {
+                const matchQ = p.nama.toLowerCase().includes(q) || p.nik.includes(q) || p.kk.includes(q);
+                return matchQ &&
+                    (!fDusun || (p.dusun || '') === fDusun) &&
+                    (!fRt || (p.rt || '') === fRt) &&
+                    (!fJk || p.jk === fJk) &&
+                    (!fAgama || p.agama === fAgama) &&
+                    (!fPend || p.pendidikan === fPend) &&
+                    (!fPek || p.pekerjaan === fPek) &&
+                    (!fStat || p.statusKeluarga === fStat) &&
+                    (!fKawin || (p.kawin || '') === fKawin) &&
+                    (!fTinggal || (p.tinggal || '') === fTinggal) &&
+                    (!fWn || (p.wn || 'WNI') === fWn) &&
+                    (!fBansos || (p.bansos || 'Non-Penerima') === fBansos);
+            });
+
+            const tbody = document.getElementById('penduduk-table-body');
+            const empty = document.getElementById('penduduk-empty');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">${p.nik}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
+                        <button type="button" onclick="openDetailWarga(${p.id})" class="text-left text-primary-700 hover:text-primary-900 hover:underline font-semibold flex items-center gap-1.5" title="Klik untuk lihat detail warga">
+                            <span>${p.nama}</span>
+                            <i class="fa-solid fa-circle-info text-xs opacity-60"></i>
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-md text-xs font-medium ${p.jk === 'L' ? 'bg-sky-50 text-sky-700' : 'bg-pink-50 text-pink-700'}">${p.jk}</span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">${p.dusun || '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${p.rt ? 'RT ' + p.rt : '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${p.statusKeluarga}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${p.pendidikan}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${p.pekerjaan}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium ${p.bansos === 'Penerima' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${p.bansos || 'Non-Penerima'}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="editPenduduk(${p.id})" class="text-blue-600 hover:text-blue-800 p-1.5 rounded-lg hover:bg-blue-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                        ${currentUser && currentUser.role === 'admin' ? `<button onclick="deletePenduduk(${p.id})" class="text-red-600 hover:text-red-800 p-1.5 rounded-lg hover:bg-red-50" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openPendudukModal() {
+            document.getElementById('form-penduduk').reset();
+            document.getElementById('p-id').value = '';
+            document.getElementById('modal-penduduk-title').textContent = 'Tambah Data Penduduk';
+            openModal('modal-penduduk');
+        }
+
+        function editPenduduk(id) {
+            const p = appData.penduduk.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('p-id').value = p.id;
+            document.getElementById('p-nik').value = p.nik;
+            document.getElementById('p-kk').value = p.kk;
+            document.getElementById('p-nama').value = p.nama;
+            document.getElementById('p-jk').value = p.jk;
+            document.getElementById('p-tgl-lahir').value = p.tglLahir;
+            document.getElementById('p-status-keluarga').value = p.statusKeluarga;
+            document.getElementById('p-pendidikan').value = p.pendidikan;
+            document.getElementById('p-pekerjaan').value = p.pekerjaan;
+            document.getElementById('p-agama').value = p.agama;
+            document.getElementById('p-kawin').value = p.kawin || 'Belum Kawin';
+            document.getElementById('p-tinggal').value = p.tinggal || 'Tetap';
+            document.getElementById('p-wn').value = p.wn || 'WNI';
+            document.getElementById('p-bansos').value = p.bansos || 'Non-Penerima';
+            document.getElementById('p-dusun').value = p.dusun || 'GELANGGANG BOWOH';
+            if (document.getElementById('p-rt')) document.getElementById('p-rt').value = p.rt || '01';
+            document.getElementById('modal-penduduk-title').textContent = 'Edit Data Penduduk';
+            openModal('modal-penduduk');
+        }
+
+        document.getElementById('form-penduduk').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('p-id').value;
+            const payload = {
+                id: id ? Number(id) : Date.now(),
+                nik: document.getElementById('p-nik').value,
+                kk: document.getElementById('p-kk').value,
+                nama: document.getElementById('p-nama').value,
+                jk: document.getElementById('p-jk').value,
+                tglLahir: document.getElementById('p-tgl-lahir').value,
+                statusKeluarga: document.getElementById('p-status-keluarga').value,
+                pendidikan: document.getElementById('p-pendidikan').value,
+                pekerjaan: document.getElementById('p-pekerjaan').value,
+                agama: document.getElementById('p-agama').value,
+                kawin: document.getElementById('p-kawin').value,
+                tinggal: document.getElementById('p-tinggal').value,
+                wn: document.getElementById('p-wn').value,
+                bansos: document.getElementById('p-bansos').value,
+                dusun: document.getElementById('p-dusun').value,
+                rt: document.getElementById('p-rt') ? document.getElementById('p-rt').value : '01',
+                status: 'Aktif'
+            };
+
+            if (id) {
+                const idx = appData.penduduk.findIndex(x => x.id === Number(id));
+                if (idx > -1) appData.penduduk[idx] = payload;
+                showToast('Data penduduk berhasil diperbarui!');
+            } else {
+                appData.penduduk.push(payload);
+                showToast('Data penduduk baru berhasil ditambahkan!');
+            }
+            saveData();
+            closeModal('modal-penduduk');
+            renderPendudukTable();
+        });
+
+        function deletePenduduk(id) {
+            appData.penduduk = appData.penduduk.filter(x => x.id !== id);
+            saveData();
+            renderPendudukTable();
+            showToast('Data penduduk berhasil dihapus.');
+        }
+
+        function openDetailWarga(id) {
+            const p = appData.penduduk.find(x => x.id === id);
+            if (!p) return;
+
+            document.getElementById('dw-avatar').textContent = (p.nama || 'W').charAt(0).toUpperCase();
+            document.getElementById('dw-nama-header').textContent = p.nama;
+            document.getElementById('dw-nik-header').textContent = `NIK: ${p.nik} • No. KK: ${p.kk}`;
+
+            const umur = hitungUmur(p.tglLahir);
+            const items = [
+                ['Nama Lengkap', p.nama],
+                ['NIK', p.nik],
+                ['No. KK', p.kk],
+                ['Jenis Kelamin', p.jk === 'L' ? 'Laki-laki' : 'Perempuan'],
+                ['Tanggal Lahir / Umur', `${formatDate(p.tglLahir)} (${umur} Thn)`],
+                ['Agama', p.agama || '-'],
+                ['Status dalam Keluarga', p.statusKeluarga || '-'],
+                ['Status Pernikahan', p.kawin || '-'],
+                ['Pendidikan Terakhir', p.pendidikan || '-'],
+                ['Pekerjaan', p.pekerjaan || '-'],
+                ['Status Tempat Tinggal', p.tinggal || 'Tetap'],
+                ['Kewarganegaraan', p.wn || 'WNI'],
+                ['Status Bansos', p.bansos || 'Non-Penerima'],
+                ['Dusun / RT', `${p.dusun || '-'} / RT ${p.rt || '-'}`]
+            ];
+
+            document.getElementById('dw-biodata-grid').innerHTML = items.map(([label, val]) => `
+                <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                    <p class="text-[11px] font-medium text-slate-500">${label}</p>
+                    <p class="font-semibold text-slate-800 mt-0.5">${val}</p>
+                </div>
+            `).join('');
+
+            const anggotaKK = appData.penduduk.filter(x => x.kk === p.kk);
+            document.getElementById('dw-kk-tbody').innerHTML = anggotaKK.map(a => `
+                <tr class="${a.id === p.id ? 'bg-primary-50/70' : 'hover:bg-slate-50'}">
+                    <td class="p-2 font-mono">${a.nik}</td>
+                    <td class="p-2 font-semibold">
+                        <button type="button" onclick="openDetailWarga(${a.id})" class="text-primary-700 hover:underline text-left">${a.nama}</button>
+                    </td>
+                    <td class="p-2">${a.jk}</td>
+                    <td class="p-2">${a.statusKeluarga}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('dw-btn-edit').onclick = function() {
+                closeModal('modal-detail-warga');
+                editPenduduk(p.id);
+            };
+
+            openModal('modal-detail-warga');
+        }
+
+        // ==================== KELAHIRAN ====================
+        function renderKelahiranTable() {
+            const tbody = document.getElementById('kelahiran-table-body');
+            if (appData.kelahiran.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data kelahiran tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.kelahiran.map(k => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">${formatDate(k.tgl)}</td>
+                    <td class="px-4 py-3 font-semibold">${k.nama}</td>
+                    <td class="px-4 py-3">${k.jk}</td>
+                    <td class="px-4 py-3">${k.ibu}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${k.kk}</td>
+                    <td class="px-4 py-3 text-right">
+                        ${currentUser && currentUser.role === 'admin' ? `<button onclick="deleteMutasi('kelahiran', ${k.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Hanya Admin</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-kelahiran').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const item = {
+                id: Date.now(),
+                nama: document.getElementById('k-nama').value,
+                jk: document.getElementById('k-jk').value,
+                tgl: document.getElementById('k-tgl').value,
+                ibu: document.getElementById('k-ibu').value,
+                kk: document.getElementById('k-kk').value
+            };
+            appData.kelahiran.push(item);
+            // Otomatis tambah ke data penduduk utama
+            appData.penduduk.push({
+                id: Date.now() + 1,
+                nik: 'SEMENTARA-' + Math.floor(1000 + Math.random() * 9000),
+                kk: item.kk,
+                nama: item.nama,
+                jk: item.jk,
+                tglLahir: item.tgl,
+                statusKeluarga: 'Anak',
+                pendidikan: 'Belum Sekolah',
+                pekerjaan: 'Belum Bekerja',
+                agama: 'Islam',
+                status: 'Aktif'
+            });
+            saveData();
+            closeModal('modal-kelahiran');
+            this.reset();
+            renderKelahiranTable();
+            showToast('Kelahiran dicatat & otomatis ditambahkan ke Data Penduduk!');
+        });
+
+        // ==================== PINDAH ====================
+        function renderPindahTable() {
+            const tbody = document.getElementById('pindah-table-body');
+            if (appData.pindah.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data perpindahan tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.pindah.map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">${formatDate(p.tgl)}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${p.jenis === 'Masuk' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}">${p.jenis}</span></td>
+                    <td class="px-4 py-3 font-semibold">${p.nama}</td>
+                    <td class="px-4 py-3">${p.alamat}</td>
+                    <td class="px-4 py-3">${p.alasan}</td>
+                    <td class="px-4 py-3 text-right">
+                        ${currentUser && currentUser.role === 'admin' ? `<button onclick="deleteMutasi('pindah', ${p.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Hanya Admin</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-pindah').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.pindah.push({
+                id: Date.now(),
+                jenis: document.getElementById('pd-jenis').value,
+                tgl: document.getElementById('pd-tgl').value,
+                nama: document.getElementById('pd-nama').value,
+                alamat: document.getElementById('pd-alamat').value,
+                alasan: document.getElementById('pd-alasan').value
+            });
+            saveData();
+            closeModal('modal-pindah');
+            this.reset();
+            renderPindahTable();
+            showToast('Data penduduk pindah berhasil dicatat!');
+        });
+
+        // ==================== MENINGGAL ====================
+        function renderMeninggalTable() {
+            const tbody = document.getElementById('meninggal-table-body');
+            if (appData.meninggal.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada data kematian tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.meninggal.map(m => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">${formatDate(m.tgl)}</td>
+                    <td class="px-4 py-3 font-semibold">${m.nama}</td>
+                    <td class="px-4 py-3">${m.penyebab}</td>
+                    <td class="px-4 py-3">${m.makam}</td>
+                    <td class="px-4 py-3 text-right">
+                        ${currentUser && currentUser.role === 'admin' ? `<button onclick="deleteMutasi('meninggal', ${m.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Hanya Admin</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-meninggal').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.meninggal.push({
+                id: Date.now(),
+                tgl: document.getElementById('m-tgl').value,
+                nama: document.getElementById('m-nama').value,
+                penyebab: document.getElementById('m-penyebab').value,
+                makam: document.getElementById('m-makam').value
+            });
+            saveData();
+            closeModal('modal-meninggal');
+            this.reset();
+            renderMeninggalTable();
+            showToast('Data penduduk meninggal berhasil dicatat!');
+        });
+
+        function deleteMutasi(type, id) {
+            appData[type] = appData[type].filter(x => x.id !== id);
+            saveData();
+            if (type === 'kelahiran') renderKelahiranTable();
+            if (type === 'pindah') renderPindahTable();
+            if (type === 'meninggal') renderMeninggalTable();
+            showToast('Data berhasil dihapus.');
+        }
+
+        // ==================== LAPORAN ====================
+        function hitungUmur(tglLahir) {
+            if (!tglLahir) return 0;
+            const diff = Date.now() - new Date(tglLahir).getTime();
+            return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
+        }
+
+        function renderReportPreview() {
+            const type = document.getElementById('report-type').value;
+            const titleEl = document.getElementById('report-title');
+            const contentEl = document.getElementById('report-content');
+
+            if (type === 'penduduk') {
+                titleEl.textContent = 'BUKU INDUK PENDUDUK';
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">NIK</th>
+                                <th class="border border-slate-400 p-2">Nama Lengkap</th>
+                                <th class="border border-slate-400 p-2">L/P</th>
+                                <th class="border border-slate-400 p-2">Status Keluarga</th>
+                                <th class="border border-slate-400 p-2">Pendidikan</th>
+                                <th class="border border-slate-400 p-2">Pekerjaan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appData.penduduk.map((p, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-2 font-mono">${p.nik}</td>
+                                    <td class="border border-slate-400 p-2">${p.nama}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${p.jk}</td>
+                                    <td class="border border-slate-400 p-2">${p.statusKeluarga}</td>
+                                    <td class="border border-slate-400 p-2">${p.pendidikan}</td>
+                                    <td class="border border-slate-400 p-2">${p.pekerjaan}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'kelahiran') {
+                titleEl.textContent = 'LAPORAN DATA KELAHIRAN';
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">Tanggal Lahir</th>
+                                <th class="border border-slate-400 p-2">Nama Bayi</th>
+                                <th class="border border-slate-400 p-2">L/P</th>
+                                <th class="border border-slate-400 p-2">Nama Ibu</th>
+                                <th class="border border-slate-400 p-2">No. KK</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appData.kelahiran.length ? appData.kelahiran.map((k, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-2">${formatDate(k.tgl)}</td>
+                                    <td class="border border-slate-400 p-2">${k.nama}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${k.jk}</td>
+                                    <td class="border border-slate-400 p-2">${k.ibu}</td>
+                                    <td class="border border-slate-400 p-2">${k.kk}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="6" class="border border-slate-400 p-4 text-center">Belum ada data</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'pindah') {
+                titleEl.textContent = 'LAPORAN PENDUDUK PINDAH';
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">Tanggal</th>
+                                <th class="border border-slate-400 p-2">Jenis</th>
+                                <th class="border border-slate-400 p-2">NIK / Nama</th>
+                                <th class="border border-slate-400 p-2">Asal / Tujuan</th>
+                                <th class="border border-slate-400 p-2">Alasan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appData.pindah.length ? appData.pindah.map((p, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-2">${formatDate(p.tgl)}</td>
+                                    <td class="border border-slate-400 p-2">${p.jenis}</td>
+                                    <td class="border border-slate-400 p-2">${p.nama}</td>
+                                    <td class="border border-slate-400 p-2">${p.alamat}</td>
+                                    <td class="border border-slate-400 p-2">${p.alasan}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="6" class="border border-slate-400 p-4 text-center">Belum ada data</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'meninggal') {
+                titleEl.textContent = 'LAPORAN PENDUDUK MENINGGAL';
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">Tanggal</th>
+                                <th class="border border-slate-400 p-2">NIK / Nama</th>
+                                <th class="border border-slate-400 p-2">Penyebab</th>
+                                <th class="border border-slate-400 p-2">Pemakaman</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appData.meninggal.length ? appData.meninggal.map((m, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-2">${formatDate(m.tgl)}</td>
+                                    <td class="border border-slate-400 p-2">${m.nama}</td>
+                                    <td class="border border-slate-400 p-2">${m.penyebab}</td>
+                                    <td class="border border-slate-400 p-2">${m.makam}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="5" class="border border-slate-400 p-4 text-center">Belum ada data</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'kk') {
+                titleEl.textContent = 'REKAPITULASI KARTU KELUARGA (KK)';
+                const grouped = {};
+                appData.penduduk.forEach(p => {
+                    if (!grouped[p.kk]) grouped[p.kk] = [];
+                    grouped[p.kk].push(p);
+                });
+                const rows = Object.entries(grouped).map(([kk, members], i) => {
+                    const kepala = members.find(m => m.statusKeluarga === 'Kepala Keluarga') || members[0];
+                    return `
+                        <tr>
+                            <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                            <td class="border border-slate-400 p-2 font-mono">${kk}</td>
+                            <td class="border border-slate-400 p-2 font-semibold">${kepala.nama}</td>
+                            <td class="border border-slate-400 p-2 text-center">${members.length} Jiwa</td>
+                            <td class="border border-slate-400 p-2">${kepala.dusun || '-'}</td>
+                        </tr>
+                    `;
+                }).join('');
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">No. KK</th>
+                                <th class="border border-slate-400 p-2">Kepala Keluarga</th>
+                                <th class="border border-slate-400 p-2">Jumlah Anggota</th>
+                                <th class="border border-slate-400 p-2">${appData.settings.sebutanWilayah || 'Dusun'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center">Belum ada data</td></tr>'}</tbody>
+                    </table>
+                `;
+            } else if (type === 'umur') {
+                titleEl.textContent = 'STATISTIK KELOMPOK UMUR';
+                const buckets = [
+                    { label: 'Balita (0 - 5 Tahun)', min: 0, max: 5, l: 0, p: 0 },
+                    { label: 'Anak-anak (6 - 11 Tahun)', min: 6, max: 11, l: 0, p: 0 },
+                    { label: 'Remaja (12 - 17 Tahun)', min: 12, max: 17, l: 0, p: 0 },
+                    { label: 'Dewasa Muda (18 - 35 Tahun)', min: 18, max: 35, l: 0, p: 0 },
+                    { label: 'Dewasa (36 - 59 Tahun)', min: 36, max: 59, l: 0, p: 0 },
+                    { label: 'Lansia (60+ Tahun)', min: 60, max: 200, l: 0, p: 0 }
+                ];
+                appData.penduduk.forEach(p => {
+                    const age = hitungUmur(p.tglLahir);
+                    const b = buckets.find(x => age >= x.min && age <= x.max);
+                    if (b) { if (p.jk === 'L') b.l++; else b.p++; }
+                });
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2 text-left">Kelompok Umur</th>
+                                <th class="border border-slate-400 p-2">Laki-laki</th>
+                                <th class="border border-slate-400 p-2">Perempuan</th>
+                                <th class="border border-slate-400 p-2">Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${buckets.map(b => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 font-medium">${b.label}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${b.l}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${b.p}</td>
+                                    <td class="border border-slate-400 p-2 text-center font-bold">${b.l + b.p}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'pemilih') {
+                titleEl.textContent = 'DAFTAR PEMILIH TETAP (USIA >= 17 TAHUN)';
+                const pemilih = appData.penduduk.filter(p => hitungUmur(p.tglLahir) >= 17);
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2">No</th>
+                                <th class="border border-slate-400 p-2">NIK</th>
+                                <th class="border border-slate-400 p-2">Nama Lengkap</th>
+                                <th class="border border-slate-400 p-2">L/P</th>
+                                <th class="border border-slate-400 p-2">Umur</th>
+                                <th class="border border-slate-400 p-2">${appData.settings.sebutanWilayah || 'Dusun'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${pemilih.length ? pemilih.map((p, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-2 font-mono">${p.nik}</td>
+                                    <td class="border border-slate-400 p-2">${p.nama}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${p.jk}</td>
+                                    <td class="border border-slate-400 p-2 text-center">${hitungUmur(p.tglLahir)} Thn</td>
+                                    <td class="border border-slate-400 p-2">${p.dusun || '-'}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="6" class="border border-slate-400 p-4 text-center">Belum ada pemilih berusia >= 17 tahun</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'mutasi') {
+                titleEl.textContent = 'REKAPITULASI MUTASI PENDUDUK';
+                const masuk = appData.pindah.filter(x => x.jenis === 'Masuk').length;
+                const keluar = appData.pindah.filter(x => x.jenis === 'Keluar').length;
+                contentEl.innerHTML = `
+                    <table class="w-full text-xs border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-2 text-left">Jenis Mutasi</th>
+                                <th class="border border-slate-400 p-2">Jumlah Jiwa</th>
+                                <th class="border border-slate-400 p-2 text-left">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Penduduk Aktif Saat Ini</td><td class="border border-slate-400 p-2 text-center font-bold">${appData.penduduk.length}</td><td class="border border-slate-400 p-2">Total tercatat di Buku Induk</td></tr>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Kelahiran (+)</td><td class="border border-slate-400 p-2 text-center">${appData.kelahiran.length}</td><td class="border border-slate-400 p-2">Otomatis masuk Buku Induk</td></tr>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Pendatang / Pindah Masuk (+)</td><td class="border border-slate-400 p-2 text-center">${masuk}</td><td class="border border-slate-400 p-2">Warga baru masuk wilayah</td></tr>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Pindah Keluar (-)</td><td class="border border-slate-400 p-2 text-center">${keluar}</td><td class="border border-slate-400 p-2">Warga pindah ke luar wilayah</td></tr>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Meninggal Dunia (-)</td><td class="border border-slate-400 p-2 text-center">${appData.meninggal.length}</td><td class="border border-slate-400 p-2">Arsip kematian warga</td></tr>
+                        </tbody>
+                    </table>
+                `;
+            }
+        }
+
+        // ==================== PENGATURAN ====================
+        document.getElementById('form-pengaturan').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.settings = {
+                ...appData.settings,
+                appTitle: document.getElementById('set-app-title').value,
+                desa: document.getElementById('set-desa').value,
+                rtrw: document.getElementById('set-rtrw').value,
+                kecamatan: document.getElementById('set-kecamatan').value,
+                kabupaten: document.getElementById('set-kabupaten').value,
+                kepala: document.getElementById('set-kepala').value,
+                alamat: document.getElementById('set-alamat').value,
+                modeWilayah: document.getElementById('set-mode-wilayah').value,
+                sebutanWilayah: document.getElementById('set-sebutan-wilayah').value
+            };
+            saveData();
+            applySettingsUI();
+            showToast('Identitas & aturan wilayah berhasil diperbarui!');
+        });
+
+        // ==================== PENGGUNA ====================
+        function renderUserTable() {
+            const tbody = document.getElementById('user-table-body');
+            tbody.innerHTML = appData.users.map(u => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-semibold">${u.name}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${u.username}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium ${u.role === 'admin' ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-700'} capitalize">${u.role}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        ${u.username !== 'admin' ? `<button onclick="deleteUser(${u.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Default</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-user').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.users.push({
+                id: Date.now(),
+                name: document.getElementById('u-nama').value,
+                username: document.getElementById('u-username').value,
+                password: document.getElementById('u-password').value,
+                role: document.getElementById('u-role').value
+            });
+            saveData();
+            closeModal('modal-user');
+            this.reset();
+            renderUserTable();
+            showToast('Pengguna baru berhasil ditambahkan!');
+        });
+
+        function deleteUser(id) {
+            appData.users = appData.users.filter(u => u.id !== id);
+            saveData();
+            renderUserTable();
+            showToast('Pengguna berhasil dihapus.');
+        }
+
+        // ==================== WILAYAH (DUSUN & RT) ====================
+        function getWilayahStats(dusun, rt) {
+            const warga = appData.penduduk.filter(p => (p.dusun || '').toUpperCase() === dusun.toUpperCase() && (!rt || (p.rt || '') === rt));
+            const uniqueKK = new Set(warga.map(p => p.kk));
+            return { jmlKK: uniqueKK.size, jmlWarga: warga.length };
+        }
+
+        function renderWilayahTable() {
+            // Render Rekapitulasi per Dusun / Kadus
+            const uniqueDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
+            const rekapGrid = document.getElementById('dusun-rekap-grid');
+            if (rekapGrid) {
+                rekapGrid.innerHTML = uniqueDusun.map(dusun => {
+                    const stats = getWilayahStats(dusun, null);
+                    const jmlRt = appData.wilayah.filter(w => w.dusun === dusun).length;
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800 truncate" title="${dusun}">${dusun}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${jmlRt} RT</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200 text-xs">
+                                <button type="button" onclick="openDaftarKKModal('${dusun}', '')" class="font-semibold text-primary-700 hover:underline cursor-pointer" title="Klik untuk lihat daftar KK">${stats.jmlKK} KK</button>
+                                <span class="font-semibold text-slate-700">${stats.jmlWarga} Warga</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Tabel RT beserta jumlah KK & Warga
+            const tbody = document.getElementById('wilayah-table-body');
+            tbody.innerHTML = appData.wilayah.map(w => {
+                const stats = getWilayahStats(w.dusun, w.rt);
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${w.dusun}</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-200">RT ${w.rt}</span></td>
+                    <td class="px-4 py-3 whitespace-nowrap">${w.namaRt}</td>
+                    <td class="px-4 py-3 text-slate-600 text-xs">${w.wilayahKerja}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <button type="button" onclick="openDaftarKKModal('${w.dusun}', '${w.rt}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition cursor-pointer" title="Klik untuk lihat daftar KK & anggota">
+                            ${stats.jmlKK} KK
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700">${stats.jmlWarga} Jiwa</span></td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        ${currentUser && currentUser.role === 'admin' ? `
+                        <button onclick="editWilayah(${w.id})" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteWilayah(${w.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                        ` : '<span class="text-xs text-slate-400">Hanya Lihat</span>'}
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function openWilayahModal() {
+            document.getElementById('form-wilayah').reset();
+            document.getElementById('w-id').value = '';
+            document.getElementById('modal-wilayah-title').textContent = 'Tambah Data RT / Dusun';
+            openModal('modal-wilayah');
+        }
+
+        function editWilayah(id) {
+            const w = appData.wilayah.find(x => x.id === id);
+            if (!w) return;
+            document.getElementById('w-id').value = w.id;
+            document.getElementById('w-dusun').value = w.dusun;
+            document.getElementById('w-rt').value = w.rt;
+            document.getElementById('w-nama-rt').value = w.namaRt;
+            document.getElementById('w-kerja').value = w.wilayahKerja;
+            document.getElementById('modal-wilayah-title').textContent = 'Edit Data RT / Dusun';
+            openModal('modal-wilayah');
+        }
+
+        document.getElementById('form-wilayah').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('w-id').value;
+            const payload = {
+                id: id ? Number(id) : Date.now(),
+                dusun: document.getElementById('w-dusun').value.toUpperCase(),
+                rt: document.getElementById('w-rt').value,
+                namaRt: document.getElementById('w-nama-rt').value.toUpperCase(),
+                wilayahKerja: document.getElementById('w-kerja').value.toUpperCase()
+            };
+
+            if (id) {
+                const idx = appData.wilayah.findIndex(x => x.id === Number(id));
+                if (idx > -1) appData.wilayah[idx] = payload;
+                showToast('Data wilayah/RT berhasil diperbarui!');
+            } else {
+                appData.wilayah.push(payload);
+                showToast('Data wilayah/RT baru berhasil ditambahkan!');
+            }
+            saveData();
+            populateWilayahDropdowns();
+            closeModal('modal-wilayah');
+            this.reset();
+            renderWilayahTable();
+        });
+
+        function deleteWilayah(id) {
+            appData.wilayah = appData.wilayah.filter(w => w.id !== id);
+            saveData();
+            populateWilayahDropdowns();
+            renderWilayahTable();
+            showToast('Data wilayah berhasil dihapus.');
+        }
+
+        function openDaftarKKModal(dusun, rt) {
+            const warga = appData.penduduk.filter(p =>
+                (p.dusun || '').toUpperCase() === dusun.toUpperCase() &&
+                (!rt || (p.rt || '') === rt)
+            );
+
+            const titleEl = document.getElementById('dkk-title');
+            const subtitleEl = document.getElementById('dkk-subtitle');
+            const contentEl = document.getElementById('dkk-content');
+
+            titleEl.textContent = rt ? `Daftar KK - ${dusun} (RT ${rt})` : `Daftar KK - ${dusun}`;
+
+            const grouped = {};
+            warga.forEach(p => {
+                const key = p.kk || 'TANPA-NO-KK';
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(p);
+            });
+
+            const kkEntries = Object.entries(grouped);
+            subtitleEl.textContent = `${kkEntries.length} Kartu Keluarga • ${warga.length} Total Warga`;
+
+            if (kkEntries.length === 0) {
+                contentEl.innerHTML = `
+                    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400">
+                        <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
+                        <p class="text-sm">Belum ada data KK / warga yang terdaftar di wilayah ini.</p>
+                    </div>
+                `;
+            } else {
+                contentEl.innerHTML = kkEntries.map(([noKK, anggota]) => {
+                    const kepala = anggota.find(a => a.statusKeluarga === 'Kepala Keluarga') || anggota[0];
+                    return `
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <div>
+                                    <p class="text-xs text-slate-500 font-medium">No. KK: <span class="font-mono font-bold text-slate-800">${noKK}</span></p>
+                                    <p class="text-sm font-bold text-sky-800">Kepala Keluarga: ${kepala ? kepala.nama : '-'}</p>
+                                </div>
+                                <span class="self-start sm:self-center text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                                    ${anggota.length} Anggota
+                                </span>
+                            </div>
+                            <ul class="divide-y divide-slate-100 text-xs">
+                                ${anggota.map(a => `
+                                    <li class="px-4 py-2 flex items-center justify-between hover:bg-slate-50">
+                                        <div>
+                                            <button type="button" onclick="closeModal('modal-daftar-kk'); openDetailWarga(${a.id});" class="font-semibold text-primary-700 hover:underline text-left">
+                                                ${a.nama}
+                                            </button>
+                                            <span class="text-slate-400 font-mono ml-1.5">(${a.nik})</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${a.jk === 'L' ? 'bg-sky-50 text-sky-700' : 'bg-pink-50 text-pink-700'}">${a.jk}</span>
+                                            <span class="text-slate-500">${a.statusKeluarga}</span>
+                                        </div>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            openModal('modal-daftar-kk');
+        }
+
+        // ==================== EXPORT KE EXCEL (CSV) ====================
+        function exportToCSV(type) {
+            let headers = [];
+            let rows = [];
+            let filename = `data_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+
+            if (type === 'penduduk') {
+                headers = ['NIK', 'No KK', 'Nama Lengkap', 'Jenis Kelamin', 'Tanggal Lahir', 'Status Keluarga', 'Pendidikan', 'Pekerjaan', 'Agama', 'Status'];
+                rows = appData.penduduk.map(p => [
+                    `="${p.nik}"`, `="${p.kk}"`, p.nama, p.jk, p.tglLahir, p.statusKeluarga, p.pendidikan, p.pekerjaan, p.agama, p.status || 'Aktif'
+                ]);
+            } else if (type === 'kelahiran') {
+                headers = ['Tanggal Lahir', 'Nama Bayi', 'Jenis Kelamin', 'Nama Ibu', 'No KK'];
+                rows = appData.kelahiran.map(k => [
+                    k.tgl, k.nama, k.jk, k.ibu, `="${k.kk}"`
+                ]);
+            } else if (type === 'pindah') {
+                headers = ['Tanggal', 'Jenis Pindah', 'NIK / Nama', 'Alamat Asal/Tujuan', 'Alasan'];
+                rows = appData.pindah.map(p => [
+                    p.tgl, p.jenis, p.nama, p.alamat, p.alasan
+                ]);
+            } else if (type === 'meninggal') {
+                headers = ['Tanggal Meninggal', 'NIK / Nama', 'Penyebab', 'Tempat Pemakaman'];
+                rows = appData.meninggal.map(m => [
+                    m.tgl, m.nama, m.penyebab, m.makam
+                ]);
+            }
+
+            if (rows.length === 0) {
+                showToast('Tidak ada data untuk diekspor!');
+                return;
+            }
+
+            // Format CSV with BOM so Excel opens UTF-8 properly
+            const escapeCSV = val => `"${String(val).replace(/"/g, '""')}"`;
+            const csvContent = '\uFEFF' + [
+                headers.map(escapeCSV).join(','),
+                ...rows.map(r => r.map(escapeCSV).join(','))
+            ].join('\r\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Berhasil mengunduh ${filename}!`);
+        }
+
+        // ==================== IMPORT DARI EXCEL (CSV) ====================
+        function parseCSVLine(line, delimiter = ',') {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === delimiter && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function cleanExcelFormula(val) {
+            return String(val || '').replace(/^="|"$/g, '').replace(/^'/, '').trim();
+        }
+
+        function importFromCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result.replace(/^\uFEFF/, '');
+                    const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+                    if (lines.length < 2) {
+                        showToast('File CSV kosong atau tidak memiliki baris data!');
+                        return;
+                    }
+
+                    // Deteksi pemisah kolom (koma atau titik koma dari Excel Indonesia)
+                    const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+                    let importedCount = 0;
+                    const baseId = Date.now();
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCSVLine(lines[i], delimiter);
+                        if (cols.length < 3) continue;
+
+                        const nik = cleanExcelFormula(cols[0]);
+                        const kk = cleanExcelFormula(cols[1]);
+                        const nama = cleanExcelFormula(cols[2]);
+                        if (!nik || !nama) continue;
+
+                        const jkRaw = cleanExcelFormula(cols[3]).toUpperCase();
+                        const jk = jkRaw.startsWith('P') ? 'P' : 'L';
+                        const tglLahir = cleanExcelFormula(cols[4]);
+                        const statusKeluarga = cleanExcelFormula(cols[5]) || 'Anak';
+                        const pendidikan = cleanExcelFormula(cols[6]) || 'Belum Sekolah';
+                        const pekerjaan = cleanExcelFormula(cols[7]) || 'Belum Bekerja';
+                        const agama = cleanExcelFormula(cols[8]) || 'Islam';
+                        const status = cleanExcelFormula(cols[9]) || 'Aktif';
+
+                        // Update jika NIK sudah ada, atau tambah baru jika belum ada
+                        const existingIdx = appData.penduduk.findIndex(p => p.nik === nik);
+                        const record = {
+                            id: existingIdx > -1 ? appData.penduduk[existingIdx].id : baseId + i,
+                            nik, kk, nama, jk, tglLahir, statusKeluarga, pendidikan, pekerjaan, agama,
+                            dusun: existingIdx > -1 ? (appData.penduduk[existingIdx].dusun || '') : '',
+                            rt: existingIdx > -1 ? (appData.penduduk[existingIdx].rt || '') : '',
+                            status
+                        };
+
+                        if (existingIdx > -1) {
+                            appData.penduduk[existingIdx] = { ...appData.penduduk[existingIdx], ...record };
+                        } else {
+                            appData.penduduk.push(record);
+                        }
+                        importedCount++;
+                    }
+
+                    saveData();
+                    renderPendudukTable();
+                    showToast(`Berhasil mengimpor ${importedCount} data penduduk dari Excel/CSV!`);
+                } catch (err) {
+                    showToast('Gagal membaca file CSV. Pastikan format sesuai hasil Export Excel.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // ==================== SCAN FOTO KK (AI OCR) ====================
+        let scannedKKMembers = [];
+        let liveCameraStream = null;
+
+        async function openLiveCamera() {
+            const video = document.getElementById('live-camera-video');
+            const camBox = document.getElementById('live-camera-box');
+            const placeholder = document.getElementById('scan-placeholder');
+            const preview = document.getElementById('scan-preview-img');
+            const reupload = document.getElementById('scan-reupload-btns');
+            const errEl = document.getElementById('scan-error');
+
+            errEl.classList.add('hidden');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('scan-kk-camera').click();
+                return;
+            }
+            try {
+                stopLiveCamera();
+                liveCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                video.srcObject = liveCameraStream;
+                placeholder.classList.add('hidden');
+                preview.classList.add('hidden');
+                reupload.classList.add('hidden');
+                camBox.classList.remove('hidden');
+            } catch (err) {
+                errEl.innerHTML = '<strong>Kamera langsung tidak diizinkan oleh browser/iFrame Preview.</strong><br>Silakan foto KK menggunakan aplikasi Kamera HP Anda terlebih dahulu, lalu tekan <b>"Pilih dari Galeri"</b>. Atau download file HTML ini dan buka langsung di Chrome/Safari agar kamera bisa menyala.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function stopLiveCamera() {
+            if (liveCameraStream) {
+                liveCameraStream.getTracks().forEach(t => t.stop());
+                liveCameraStream = null;
+            }
+            const camBox = document.getElementById('live-camera-box');
+            if (camBox) camBox.classList.add('hidden');
+            const preview = document.getElementById('scan-preview-img');
+            const placeholder = document.getElementById('scan-placeholder');
+            if (preview && preview.classList.contains('hidden') && placeholder) {
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        function captureLivePhoto() {
+            const video = document.getElementById('live-camera-video');
+            const canvas = document.getElementById('live-camera-canvas');
+            if (!video.videoWidth) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            stopLiveCamera();
+            processScanKKDataUrl(dataUrl, 'image/jpeg');
+        }
+
+        function openScanKKModal() {
+            stopLiveCamera();
+            scannedKKMembers = [];
+            document.getElementById('scan-kk-camera').value = '';
+            document.getElementById('scan-kk-gallery').value = '';
+            document.getElementById('scan-preview-img').classList.add('hidden');
+            document.getElementById('scan-reupload-btns').classList.add('hidden');
+            document.getElementById('scan-placeholder').classList.remove('hidden');
+            document.getElementById('scan-loading').classList.add('hidden');
+            document.getElementById('scan-error').classList.add('hidden');
+            document.getElementById('scan-result-area').classList.add('hidden');
+            document.getElementById('btn-save-scan').disabled = true;
+            openModal('modal-scan-kk');
+        }
+
+        function updateScanKKNumber(val) {
+            scannedKKMembers.forEach(m => { m.kk = val; });
+        }
+
+        function updateScanMember(idx, field, val) {
+            if (scannedKKMembers[idx]) scannedKKMembers[idx][field] = val;
+        }
+
+        function removeScanMember(idx) {
+            scannedKKMembers.splice(idx, 1);
+            renderScanResultTable();
+        }
+
+        function renderScanResultTable() {
+            document.getElementById('scan-count').textContent = scannedKKMembers.length;
+            document.getElementById('scan-result-tbody').innerHTML = scannedKKMembers.map((m, i) => `
+                <tr>
+                    <td class="p-1.5">
+                        <input type="text" value="${m.nik}" oninput="updateScanMember(${i}, 'nik', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-mono text-xs outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="p-1.5">
+                        <input type="text" value="${m.nama}" oninput="updateScanMember(${i}, 'nama', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-semibold text-xs outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="p-1.5">
+                        <select onchange="updateScanMember(${i}, 'jk', this.value)" class="w-full px-1 py-1 border border-slate-200 rounded bg-white text-xs outline-none">
+                            <option value="L" ${m.jk === 'L' ? 'selected' : ''}>L</option>
+                            <option value="P" ${m.jk === 'P' ? 'selected' : ''}>P</option>
+                        </select>
+                    </td>
+                    <td class="p-1.5">
+                        <input type="date" value="${m.tglLahir}" onchange="updateScanMember(${i}, 'tglLahir', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded text-xs outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="p-1.5">
+                        <select onchange="updateScanMember(${i}, 'statusKeluarga', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded bg-white text-xs outline-none">
+                            <option value="Kepala Keluarga" ${m.statusKeluarga === 'Kepala Keluarga' ? 'selected' : ''}>Kepala Keluarga</option>
+                            <option value="Istri" ${m.statusKeluarga === 'Istri' ? 'selected' : ''}>Istri</option>
+                            <option value="Anak" ${m.statusKeluarga === 'Anak' ? 'selected' : ''}>Anak</option>
+                            <option value="Famili Lain" ${m.statusKeluarga === 'Famili Lain' ? 'selected' : ''}>Famili Lain</option>
+                        </select>
+                    </td>
+                    <td class="p-1.5 text-center">
+                        <button type="button" onclick="removeScanMember(${i})" class="text-red-500 hover:bg-red-50 p-1 rounded" title="Hapus baris"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            document.getElementById('btn-save-scan').disabled = scannedKKMembers.length === 0;
+        }
+
+        async function handleScanKKUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                processScanKKDataUrl(e.target.result, file.type || 'image/jpeg');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function processScanKKDataUrl(dataUrl, mimeType) {
+            const preview = document.getElementById('scan-preview-img');
+            preview.src = dataUrl;
+            preview.classList.remove('hidden');
+            document.getElementById('scan-reupload-btns').classList.remove('hidden');
+            document.getElementById('scan-placeholder').classList.add('hidden');
+            document.getElementById('scan-loading').classList.remove('hidden');
+            document.getElementById('scan-error').classList.add('hidden');
+            document.getElementById('scan-result-area').classList.add('hidden');
+            document.getElementById('btn-save-scan').disabled = true;
+
+            try {
+                const base64Data = dataUrl.split(',')[1];
+                const prompt = `Ekstrak semua data anggota keluarga dari foto Kartu Keluarga (KK) Indonesia ini.
+Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) sesuai skema berikut:
+{
+  "no_kk": "nomor KK 16 digit",
+  "anggota": [
+    {
+      "nik": "NIK 16 digit",
+      "nama": "Nama Lengkap",
+      "jk": "L atau P",
+      "tglLahir": "YYYY-MM-DD",
+      "agama": "Islam/Kristen/Katolik/Hindu/Buddha/Konghucu",
+      "pendidikan": "Belum Sekolah/SD/Sederajat/SMP/Sederajat/SMA/SMK/Diploma/D3/Sarjana/S1/Pasca Sarjana/S2",
+      "pekerjaan": "pekerjaan",
+      "kawin": "Belum Kawin/Kawin/Cerai Hidup/Cerai Mati",
+      "statusKeluarga": "Kepala Keluarga/Istri/Anak/Famili Lain"
+    }
+  ]
+}`;
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: mimeType, data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json"
+                    }
+                };
+
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Gagal terhubung ke layanan AI. Coba beberapa saat lagi.');
+                const jsonRes = await res.json();
+                const text = jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('Tidak dapat membaca teks dari gambar KK.');
+
+                const parsed = JSON.parse(text);
+                const noKK = parsed.no_kk || '';
+                const anggota = Array.isArray(parsed.anggota) ? parsed.anggota : [];
+
+                scannedKKMembers = anggota.map(m => ({
+                    kk: noKK,
+                    nik: m.nik || '',
+                    nama: m.nama || '',
+                    jk: (m.jk === 'P' || String(m.jk).toLowerCase().includes('perempuan')) ? 'P' : 'L',
+                    tglLahir: m.tglLahir || '',
+                    agama: m.agama || 'Islam',
+                    pendidikan: m.pendidikan || 'Belum Sekolah',
+                    pekerjaan: m.pekerjaan || 'Belum Bekerja',
+                    kawin: m.kawin || 'Belum Kawin',
+                    statusKeluarga: m.statusKeluarga || 'Anak',
+                    tinggal: 'Tetap',
+                    wn: 'WNI',
+                    bansos: 'Non-Penerima',
+                    status: 'Aktif'
+                }));
+
+                document.getElementById('scan-kk-input-edit').value = noKK;
+                renderScanResultTable();
+                document.getElementById('scan-result-area').classList.remove('hidden');
+            } catch (err) {
+                const errEl = document.getElementById('scan-error');
+                errEl.textContent = err.message || 'Terjadi kesalahan saat memindai foto KK.';
+                errEl.classList.remove('hidden');
+            } finally {
+                document.getElementById('scan-loading').classList.add('hidden');
+            }
+        }
+
+        function saveScannedKK() {
+            if (scannedKKMembers.length === 0) return;
+            const dusun = document.getElementById('scan-dusun').value;
+            const rt = document.getElementById('scan-rt').value;
+            const baseId = Date.now();
+
+            scannedKKMembers.forEach((m, idx) => {
+                appData.penduduk.push({
+                    ...m,
+                    id: baseId + idx,
+                    dusun: dusun,
+                    rt: rt
+                });
+            });
+
+            saveData();
+            closeModal('modal-scan-kk');
+            renderPendudukTable();
+            showToast(`${scannedKKMembers.length} anggota KK berhasil disimpan ke Data Penduduk!`);
+        }
+
+        // ==================== UI HELPERS ====================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (!sidebar || !overlay) return;
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast('Mode layar penuh tidak didukung atau diblokir oleh browser.');
+                });
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+            if (id === 'modal-scan-kk' && typeof stopLiveCamera === 'function') {
+                stopLiveCamera();
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Initial login screen region update
+        applySettingsUI();
+    </script>
+
+    <!-- Firebase Cloud Firestore Real-time Sync -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1ECSVZuQBT5dpqaey4Ravo-ndzgm75eQ",
+            authDomain: "simdata-gelanggang.firebaseapp.com",
+            projectId: "simdata-gelanggang",
+            storageBucket: "simdata-gelanggang.firebasestorage.app",
+            messagingSenderId: "474711569980",
+            appId: "1:474711569980:web:63b999005af7469378b539"
+        };
+
+        const badge = document.getElementById('cloud-sync-badge');
+        let db = null;
+        let stateDocRef = null;
+        let isRemoteUpdate = false;
+
+        function setBadge(text, colorClass) {
+            if (!badge) return;
+            badge.className = `text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 border ${colorClass}`;
+            badge.innerHTML = text;
+        }
+
+        async function initFirebaseSync() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Sign in anonymously (optional depending on Firestore Rules)
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Anonymous auth tidak aktif, lanjut dengan rules publik:', authErr.message);
+                }
+
+                stateDocRef = doc(db, 'artifacts', 'simdata-gelanggang', 'public', 'data', 'app_state', 'main');
+
+                // Listen for real-time updates from other devices
+                onSnapshot(stateDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        if (remote && remote.penduduk) {
+                            isRemoteUpdate = true;
+                            appData = remote;
+                            localStorage.setItem('simdata_penduduk_v1', JSON.stringify(appData));
+                            applySettingsUI();
+                            if (currentUser) {
+                                const activeView = document.querySelector('.app-view:not(.hidden)');
+                                if (activeView) {
+                                    const viewId = activeView.id.replace('view-', '');
+                                    if (viewId === 'dashboard') renderDashboard();
+                                    if (viewId === 'penduduk') renderPendudukTable();
+                                    if (viewId === 'kelahiran') renderKelahiranTable();
+                                    if (viewId === 'pindah') renderPindahTable();
+                                    if (viewId === 'meninggal') renderMeninggalTable();
+                                    if (viewId === 'laporan') renderReportPreview();
+                                    if (viewId === 'pengguna') renderUserTable();
+                                    if (viewId === 'wilayah') renderWilayahTable();
+                                }
+                            }
+                            isRemoteUpdate = false;
+                        }
+                        setBadge('<i class="fa-solid fa-cloud-arrow-down text-emerald-500"></i> Cloud Sinkron', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+                    } else {
+                        // First time: upload current local data to Firestore
+                        window.syncToFirebase(appData);
+                    }
+                }, (error) => {
+                    console.error('Firestore onSnapshot error:', error);
+                    setBadge('<i class="fa-solid fa-cloud-slash text-amber-500"></i> Mode Offline', 'bg-amber-50 text-amber-700 border-amber-200');
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setBadge('<i class="fa-solid fa-cloud-slash text-rose-500"></i> Gagal Konek', 'bg-rose-50 text-rose-700 border-rose-200');
+            }
+        }
+
+        window.syncToFirebase = async function(data) {
+            if (!stateDocRef || isRemoteUpdate) return;
+            try {
+                setBadge('<i class="fa-solid fa-rotate fa-spin text-sky-500"></i> Menyimpan...', 'bg-sky-50 text-sky-700 border-sky-200');
+                await setDoc(stateDocRef, JSON.parse(JSON.stringify(data)));
+                setBadge('<i class="fa-solid fa-cloud-arrow-up text-emerald-500"></i> Cloud Sinkron', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+            } catch (err) {
+                console.error('Sync to Firebase failed:', err);
+                setBadge('<i class="fa-solid fa-cloud-slash text-amber-500"></i> Belum Tersinkron', 'bg-amber-50 text-amber-700 border-amber-200');
+            }
+        };
+
+        initFirebaseSync();
+    </script>
+</body>
+</html>
