@@ -106,11 +106,7 @@
                 <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
                 </button>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500 text-center">
-                    <p class="font-semibold text-slate-600 mb-1">Akun Demo Tersedia:</p>
-                    <p>Admin: <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">admin</span> / <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">admin123</span></p>
-                    <p class="mt-1">Operator: <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">operator</span> / <span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">123456</span></p>
-                </div>
+                <p class="text-xs text-slate-400 text-center">Akses terbatas hanya untuk Admin & Operator Desa resmi.</p>
             </form>
         </div>
     </div>
@@ -142,7 +138,7 @@
                 </div>
                 <div class="overflow-hidden">
                     <h2 class="font-bold text-base truncate" id="sidebar-app-title">SIMDATA</h2>
-                    <p class="text-xs text-primary-200 truncate" id="sidebar-region-name">Desa Contoh</p>
+                    <p class="text-xs text-primary-200 truncate" id="sidebar-region-name">Desa Gelanggang</p>
                 </div>
             </div>
 
@@ -328,7 +324,7 @@
                         </div>
                     </div>
 
-                    <!-- Search & All Filters (Sesuai Screenshot) -->
+                    <!-- Search & All Filters -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
                         <div class="sm:col-span-2 lg:col-span-2 relative">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
@@ -430,7 +426,7 @@
                     </div>
                     <div id="penduduk-empty" class="hidden p-8 text-center text-slate-400">
                         <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
-                        <p class="text-sm">Tidak ada data penduduk yang cocok dengan filter.</p>
+                        <p class="text-sm">Belum ada data penduduk atau tidak cocok dengan filter.</p>
                     </div>
                 </div>
             </section>
@@ -576,7 +572,7 @@
                         <i class="fa-solid fa-gears text-primary-600"></i> Pengaturan Identitas Wilayah & Logo
                     </h2>
                     <form id="form-pengaturan" class="space-y-4">
-                        <!-- Upload Logo (Sesuai Screenshot) -->
+                        <!-- Upload Logo -->
                         <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
                             <div class="w-16 h-16 rounded-xl bg-white border border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
                                 <img id="set-logo-preview" src="" class="w-full h-full object-contain hidden">
@@ -1269,18 +1265,13 @@
                 { id: 1, name: 'Administrator', username: 'admin', password: '123', role: 'admin' },
                 { id: 2, name: 'Operator Desa', username: 'operator', password: '123', role: 'operator' }
             ],
-            penduduk: [
-                { id: 1, nik: '5203091205850001', kk: '5203090101100001', nama: 'Budi Santoso', jk: 'L', tglLahir: '1985-05-12', statusKeluarga: 'Kepala Keluarga', pendidikan: 'SMA/SMK', pekerjaan: 'Wiraswasta', agama: 'Islam', status: 'Aktif' },
-                { id: 2, nik: '5203095508880002', kk: '5203090101100001', nama: 'Siti Aminah', jk: 'P', tglLahir: '1988-08-15', statusKeluarga: 'Istri', pendidikan: 'Sarjana/S1', pekerjaan: 'Ibu Rumah Tangga', agama: 'Islam', status: 'Aktif' },
-                { id: 3, nik: '5203090101120003', kk: '5203090101100001', nama: 'Rizky Pratama', jk: 'L', tglLahir: '2012-01-01', statusKeluarga: 'Anak', pendidikan: 'SMP/Sederajat', pekerjaan: 'Pelajar/Mahasiswa', agama: 'Islam', status: 'Aktif' },
-                { id: 4, nik: '5203092003920004', kk: '5203090202150002', nama: 'Lalu Hendra', jk: 'L', tglLahir: '1992-03-20', statusKeluarga: 'Kepala Keluarga', pendidikan: 'Sarjana/S1', pekerjaan: 'PNS/TNI/Polri', agama: 'Islam', status: 'Aktif' }
-            ],
+            penduduk: [],
             kelahiran: [],
             pindah: [],
             meninggal: []
         };
 
-        // Ensure demo credentials match login box
+        // Ensure default credentials
         DEFAULT_STATE.users[0].password = 'admin123';
         DEFAULT_STATE.users[1].password = '123456';
 
@@ -1881,7 +1872,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${appData.penduduk.map((p, i) => `
+                            ${appData.penduduk.length ? appData.penduduk.map((p, i) => `
                                 <tr>
                                     <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
                                     <td class="border border-slate-400 p-2 font-mono">${p.nik}</td>
@@ -1891,7 +1882,7 @@
                                     <td class="border border-slate-400 p-2">${p.pendidikan}</td>
                                     <td class="border border-slate-400 p-2">${p.pekerjaan}</td>
                                 </tr>
-                            `).join('')}
+                            `).join('') : '<tr><td colspan="7" class="border border-slate-400 p-4 text-center">Belum ada data penduduk</td></tr>'}
                         </tbody>
                     </table>
                 `;
