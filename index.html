@@ -260,6 +260,9 @@
                 <button onclick="navigate('pengguna')" data-nav="pengguna" class="nav-btn admin-only w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
                     <i class="fa-solid fa-user-shield w-5 text-center"></i> Pengguna & Akses
                 </button>
+                <button onclick="navigate('bansos')" data-nav="bansos" class="nav-btn admin-only w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
+                    <i class="fa-solid fa-hand-holding-heart w-5 text-center"></i> Cek Bansos
+                </button>
                 <button onclick="navigate('panduan')" data-nav="panduan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-primary-800 text-left">
                     <i class="fa-solid fa-book-open w-5 text-center"></i> Panduan Penggunaan
                 </button>
@@ -725,6 +728,70 @@
                 </div>
             </section>
 
+            <!-- ==================== VIEW: CEK BANSOS (KHUSUS ADMIN) ==================== -->
+            <section id="view-bansos" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-heart text-amber-600"></i> Cek & Kelola Warga Penerima Bansos
+                        </h2>
+                        <p class="text-xs text-slate-500">Halaman ini <b>khusus Admin</b> untuk memantau dan mengubah status penerima bantuan sosial warga.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="bansos-search" oninput="renderBansosTable()" placeholder="Cari NIK, Nama, Dusun..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-primary-500">
+                        <select id="bansos-filter-status" onchange="renderBansosTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none">
+                            <option value="">Semua Status</option>
+                            <option value="Penerima">Penerima</option>
+                            <option value="Non-Penerima">Non-Penerima</option>
+                        </select>
+                        <button type="button" onclick="exportToCSV('bansos')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Bansos -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Total Warga Terdata</p>
+                            <h3 class="text-2xl font-bold text-slate-800" id="bansos-stat-total">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-amber-700">Penerima Bansos</p>
+                            <h3 class="text-2xl font-bold text-amber-600" id="bansos-stat-penerima">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Non-Penerima</p>
+                            <h3 class="text-2xl font-bold text-slate-600" id="bansos-stat-non">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">NIK</th>
+                                <th class="px-4 py-3 whitespace-nowrap">No. KK</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Nama Lengkap</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Dusun / RT</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Status Bansos</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">Ubah Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bansos-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <!-- ==================== VIEW: WILAYAH (DUSUN & RT) ==================== -->
             <section id="view-wilayah" class="app-view hidden space-y-5">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -1002,8 +1069,8 @@
                             <option value="WNA">WNA</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Bansos</label>
+                    <div class="admin-only">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Bansos (Khusus Admin)</label>
                         <select id="p-bansos" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
                             <option value="Non-Penerima">Non-Penerima</option>
                             <option value="Penerima">Penerima</option>
@@ -1164,15 +1231,22 @@
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Hak Akses *</label>
                     <select id="u-role" required onchange="toggleUserDusunField()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
                         <option value="operator">Operator / Kadus</option>
+                        <option value="rt">Ketua RT</option>
                         <option value="admin">Admin (Akses Penuh)</option>
                     </select>
                 </div>
                 <div id="u-dusun-wrapper">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Wilayah Tugas (Dusun)</label>
-                    <select id="u-dusun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                    <select id="u-dusun" onchange="populateUserRTOptions()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
                         <option value="">Semua Dusun</option>
                     </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Pilih dusun tertentu agar Kadus hanya bisa melihat & mengelola data warganya sendiri, serta otomatis tercatat sebagai penanda tangan rekap.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Pilih dusun tertentu agar Kadus/Ketua RT hanya melihat & mengelola data warganya sendiri.</p>
+                </div>
+                <div id="u-rt-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. RT Tugas *</label>
+                    <select id="u-rt" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                        <option value="">Pilih RT</option>
+                    </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
@@ -1330,14 +1404,26 @@
 
         function getScopedWilayah() {
             if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
-                return appData.wilayah.filter(w => w.dusun.toUpperCase() === currentUser.dusun.toUpperCase());
+                return appData.wilayah.filter(w => {
+                    const matchDusun = w.dusun.toUpperCase() === currentUser.dusun.toUpperCase();
+                    if (currentUser.role === 'rt' && currentUser.rt) {
+                        return matchDusun && String(w.rt) === String(currentUser.rt);
+                    }
+                    return matchDusun;
+                });
             }
             return appData.wilayah;
         }
 
         function getScopedPenduduk() {
             if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
-                return appData.penduduk.filter(p => (p.dusun || '').toUpperCase() === currentUser.dusun.toUpperCase());
+                return appData.penduduk.filter(p => {
+                    const matchDusun = (p.dusun || '').toUpperCase() === currentUser.dusun.toUpperCase();
+                    if (currentUser.role === 'rt' && currentUser.rt) {
+                        return matchDusun && String(p.rt || '') === String(currentUser.rt);
+                    }
+                    return matchDusun;
+                });
             }
             return appData.penduduk;
         }
@@ -1404,7 +1490,15 @@
         function initApp() {
             // Update user info
             document.getElementById('user-display-name').textContent = currentUser.name;
-            document.getElementById('user-display-role').textContent = currentUser.role === 'admin' ? 'Administrator' : (currentUser.dusun ? `Kadus ${currentUser.dusun}` : 'Operator');
+            let roleText = 'Operator';
+            if (currentUser.role === 'admin') {
+                roleText = 'Administrator';
+            } else if (currentUser.role === 'rt') {
+                roleText = `Ketua RT ${currentUser.rt || '-'} (${currentUser.dusun || '-'})`;
+            } else if (currentUser.dusun) {
+                roleText = `Kadus ${currentUser.dusun}`;
+            }
+            document.getElementById('user-display-role').textContent = roleText;
             document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
 
             // Access control
@@ -1419,6 +1513,9 @@
                 if (currentUser.role === 'admin') {
                     roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200';
                     roleBadge.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i> ADMIN (Akses Penuh)';
+                } else if (currentUser.role === 'rt') {
+                    roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200';
+                    roleBadge.innerHTML = `<i class="fa-solid fa-house-user mr-1"></i> KETUA RT ${currentUser.rt || '-'} - ${currentUser.dusun || ''}`;
                 } else {
                     const wilayahLabel = currentUser.dusun ? `KADUS ${currentUser.dusun}` : 'OPERATOR (Semua Dusun)';
                     roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200';
@@ -1477,16 +1574,16 @@
             document.getElementById('kop-kecamatan').textContent = s.kecamatan;
             const rtrwText = (s.rtrw || '').trim();
             document.getElementById('kop-desa').textContent = rtrwText ? `${s.desa} (${rtrwText})` : s.desa;
-            document.getElementById('kop-alamat').textContent = `Alamat: ${s.alamat}`;
-            document.getElementById('ttd-nama').textContent = s.kepala;
-            document.getElementById('ttd-tanggal').textContent = `${s.desa}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
-
-            // Tanda tangan Kadus otomatis jika login sebagai Kadus
+            // Tanda tangan Kadus / Ketua RT otomatis jika login selain Admin
             const kadusBox = document.getElementById('ttd-kadus-box');
             const kadusJabatan = document.getElementById('ttd-kadus-jabatan');
             const kadusNama = document.getElementById('ttd-kadus-nama');
             if (kadusBox && kadusJabatan && kadusNama) {
-                if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                if (currentUser && currentUser.role === 'rt' && currentUser.dusun && currentUser.rt) {
+                    kadusBox.classList.remove('hidden');
+                    kadusJabatan.textContent = `Ketua RT ${currentUser.rt} (${s.sebutanWilayah || 'Dusun'} ${currentUser.dusun})`;
+                    kadusNama.textContent = currentUser.name;
+                } else if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
                     kadusBox.classList.remove('hidden');
                     kadusJabatan.textContent = `Kepala ${s.sebutanWilayah || 'Dusun'} ${currentUser.dusun}`;
                     kadusNama.textContent = currentUser.name;
@@ -1511,6 +1608,10 @@
         }
 
         function navigate(viewName) {
+            if (viewName === 'bansos' && (!currentUser || currentUser.role !== 'admin')) {
+                showToast('Akses ditolak: menu Cek Bansos hanya untuk Admin!');
+                viewName = 'dashboard';
+            }
             document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
             const targetView = document.getElementById(`view-${viewName}`);
             if (!targetView) viewName = 'dashboard';
@@ -1534,6 +1635,7 @@
                 laporan: ['Cetak Laporan & Template', 'Cetak laporan resmi & template KK/Akta Lahir'],
                 pengaturan: ['Identitas Wilayah', 'Konfigurasi nama desa, kepala desa, dan aplikasi'],
                 pengguna: ['Pengguna & Hak Akses', 'Manajemen akun Admin dan Operator'],
+                bansos: ['Cek & Kelola Bansos', 'Monitoring dan pengaturan penerima bantuan sosial (khusus Admin)'],
                 panduan: ['Panduan Penggunaan', 'Petunjuk lengkap penggunaan aplikasi'],
                 wilayah: ['Wilayah (Dusun & RT)', 'Daftar Pekadusan, Ketua RT, dan Wilayah Kerja']
             };
@@ -1548,6 +1650,7 @@
             if (viewName === 'meninggal') renderMeninggalTable();
             if (viewName === 'laporan') renderReportPreview();
             if (viewName === 'pengguna') renderUserTable();
+            if (viewName === 'bansos') renderBansosTable();
             if (viewName === 'wilayah') renderWilayahTable();
 
             // Close mobile sidebar if open
@@ -1783,71 +1886,90 @@
             showToast('Data kematian dihapus.');
         }
 
-        // ==================== LAPORAN PREVIEW ====================
-        function renderReportPreview() {
-            const type = document.getElementById('report-type')?.value || 'penduduk';
-            const content = document.getElementById('report-content');
-            const titleEl = document.getElementById('report-title');
-            if (!content || !titleEl) return;
-
-            const scoped = getScopedPenduduk();
-            const dusunSuffix = (currentUser && currentUser.role !== 'admin' && currentUser.dusun) ? ` - DUSUN ${currentUser.dusun}` : '';
-
-            if (type === 'penduduk') {
-                titleEl.textContent = `BUKU INDUK PENDUDUK${dusunSuffix}`;
-                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
-                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">NIK</th><th class="border border-slate-400 p-2">Nama</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Dusun / RT</th></tr></thead>
-                    <tbody>${scoped.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2 font-mono">${p.nik}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2 text-center">${p.jk}</td><td class="border border-slate-400 p-2">${p.dusun || ''} RT ${p.rt || ''}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
-            } else if (type === 'kelahiran') {
-                titleEl.textContent = `LAPORAN KELAHIRAN PENDUDUK${dusunSuffix}`;
-                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
-                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Nama Bayi</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Nama Ibu</th></tr></thead>
-                    <tbody>${appData.kelahiran.map((k, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(k.tgl)}</td><td class="border border-slate-400 p-2">${k.nama}</td><td class="border border-slate-400 p-2 text-center">${k.jk}</td><td class="border border-slate-400 p-2">${k.ibu}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
-            } else if (type === 'pindah') {
-                titleEl.textContent = `LAPORAN PENDUDUK PINDAH${dusunSuffix}`;
-                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
-                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Jenis</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Alamat</th></tr></thead>
-                    <tbody>${appData.pindah.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(p.tgl)}</td><td class="border border-slate-400 p-2">${p.jenis}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2">${p.alamat}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
-            } else if (type === 'meninggal') {
-                titleEl.textContent = `LAPORAN PENDUDUK MENINGGAL${dusunSuffix}`;
-                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
-                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Penyebab</th><th class="border border-slate-400 p-2">Pemakaman</th></tr></thead>
-                    <tbody>${appData.meninggal.map((m, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(m.tgl)}</td><td class="border border-slate-400 p-2">${m.nama}</td><td class="border border-slate-400 p-2">${m.penyebab}</td><td class="border border-slate-400 p-2">${m.makam}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
-            } else {
-                titleEl.textContent = `REKAPITULASI KARTU KELUARGA (KK)${dusunSuffix}`;
-                const grouped = {};
-                scoped.forEach(p => { if (!grouped[p.kk]) grouped[p.kk] = []; grouped[p.kk].push(p); });
-                const entries = Object.entries(grouped);
-                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
-                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">No. KK</th><th class="border border-slate-400 p-2">Kepala Keluarga</th><th class="border border-slate-400 p-2">Jml Anggota</th></tr></thead>
-                    <tbody>${entries.map(([kk, m], i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2 font-mono">${kk}</td><td class="border border-slate-400 p-2">${(m.find(x => x.statusKeluarga === 'Kepala Keluarga') || m[0])?.nama || '-'}</td><td class="border border-slate-400 p-2 text-center">${m.length}</td></tr>`).join('') || '<tr><td colspan="4" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
+        // ==================== CEK & KELOLA BANSOS (KHUSUS ADMIN) ====================
+        function renderBansosTable() {
+            const tbody = document.getElementById('bansos-table-body');
+            if (!tbody) return;
+            if (!currentUser || currentUser.role !== 'admin') {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-red-500">Akses khusus Admin.</td></tr>';
+                return;
             }
+            const all = appData.penduduk || [];
+            const penerimaCount = all.filter(p => (p.bansos || 'Non-Penerima') === 'Penerima').length;
+            const elTotal = document.getElementById('bansos-stat-total');
+            const elPenerima = document.getElementById('bansos-stat-penerima');
+            const elNon = document.getElementById('bansos-stat-non');
+            if (elTotal) elTotal.textContent = all.length;
+            if (elPenerima) elPenerima.textContent = penerimaCount;
+            if (elNon) elNon.textContent = Math.max(0, all.length - penerimaCount);
+
+            const q = (document.getElementById('bansos-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('bansos-filter-status')?.value || '';
+            const rows = all.filter(p => {
+                const st = p.bansos || 'Non-Penerima';
+                const matchText = (p.nama || '').toLowerCase().includes(q) || (p.nik || '').includes(q) || (p.dusun || '').toLowerCase().includes(q);
+                const matchStatus = !statusFilter || st === statusFilter;
+                return matchText && matchStatus;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada data warga yang cocok.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(p => {
+                const isPenerima = (p.bansos || 'Non-Penerima') === 'Penerima';
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono text-xs">${p.nik || '-'}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${p.kk || '-'}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">${p.nama || '-'}</td>
+                    <td class="px-4 py-3 text-xs">${p.dusun || '-'} ${p.rt ? `(RT ${p.rt})` : ''}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isPenerima ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${isPenerima ? 'Penerima' : 'Non-Penerima'}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="toggleBansosStatus(${p.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isPenerima ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-amber-600 hover:bg-amber-700 text-white'}">
+                            ${isPenerima ? 'Jadikan Non-Penerima' : 'Tetapkan Penerima'}
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
         }
 
-        // ==================== PENGATURAN ====================
-        document.getElementById('form-pengaturan').addEventListener('submit', function(e) {
-            e.preventDefault();
-            appData.settings = {
-                ...appData.settings,
-                appTitle: document.getElementById('set-app-title').value,
-                desa: document.getElementById('set-desa').value,
-                rtrw: document.getElementById('set-rtrw').value,
-                kecamatan: document.getElementById('set-kecamatan').value,
-                kabupaten: document.getElementById('set-kabupaten').value,
-                kepala: document.getElementById('set-kepala').value,
-                alamat: document.getElementById('set-alamat').value,
-                modeWilayah: document.getElementById('set-mode-wilayah').value,
-                sebutanWilayah: document.getElementById('set-sebutan-wilayah').value
-            };
+        function toggleBansosStatus(id) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('Hanya Admin yang dapat mengubah status bansos!');
+                return;
+            }
+            const idx = appData.penduduk.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const currentStatus = appData.penduduk[idx].bansos || 'Non-Penerima';
+            const nextStatus = currentStatus === 'Penerima' ? 'Non-Penerima' : 'Penerima';
+            appData.penduduk[idx].bansos = nextStatus;
             saveData();
-            applySettingsUI();
-            showToast('Identitas & aturan wilayah berhasil diperbarui!');
-        });
+            renderBansosTable();
+            showToast(`Status bansos ${appData.penduduk[idx].nama} diubah menjadi ${nextStatus}.`);
+        }
 
         // ==================== PENGGUNA ====================
+        function populateUserRTOptions() {
+            const dusun = document.getElementById('u-dusun')?.value || '';
+            const rtSelect = document.getElementById('u-rt');
+            if (!rtSelect) return;
+            const list = appData.wilayah
+                .filter(w => !dusun || w.dusun.toUpperCase() === dusun.toUpperCase())
+                .map(w => w.rt);
+            const uniqueRT = [...new Set(list)].sort((a, b) => Number(a) - Number(b));
+            rtSelect.innerHTML = '<option value="">Pilih RT</option>' +
+                uniqueRT.map(rt => `<option value="${rt}">RT ${rt}</option>`).join('');
+        }
+
         function toggleUserDusunField() {
             const role = document.getElementById('u-role').value;
             const wrapper = document.getElementById('u-dusun-wrapper');
+            const rtWrapper = document.getElementById('u-rt-wrapper');
+            const rtSelect = document.getElementById('u-rt');
             if (wrapper) {
                 if (role === 'admin') {
                     wrapper.classList.add('hidden');
@@ -1856,25 +1978,50 @@
                     wrapper.classList.remove('hidden');
                 }
             }
+            if (rtWrapper && rtSelect) {
+                if (role === 'rt') {
+                    rtWrapper.classList.remove('hidden');
+                    rtSelect.required = true;
+                    populateUserRTOptions();
+                } else {
+                    rtWrapper.classList.add('hidden');
+                    rtSelect.required = false;
+                    rtSelect.value = '';
+                }
+            }
         }
 
         function renderUserTable() {
             const tbody = document.getElementById('user-table-body');
-            tbody.innerHTML = appData.users.map(u => `
+            tbody.innerHTML = appData.users.map(u => {
+                let roleBadge = 'bg-slate-100 text-slate-700';
+                if (u.role === 'admin') roleBadge = 'bg-primary-50 text-primary-700';
+                else if (u.role === 'rt') roleBadge = 'bg-emerald-50 text-emerald-700';
+
+                let wilayahText = 'Semua Dusun';
+                if (u.role === 'admin') {
+                    wilayahText = '<span class="text-amber-700">Semua Dusun (Penuh)</span>';
+                } else if (u.role === 'rt' && u.dusun && u.rt) {
+                    wilayahText = `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">${u.dusun} • RT ${u.rt}</span>`;
+                } else if (u.dusun) {
+                    wilayahText = `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">${u.dusun}</span>`;
+                }
+
+                return `
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 font-semibold">${u.name}</td>
                     <td class="px-4 py-3 font-mono text-xs">${u.username}</td>
                     <td class="px-4 py-3">
-                        <span class="px-2 py-0.5 rounded-full text-xs font-medium ${u.role === 'admin' ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-700'} capitalize">${u.role}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium ${roleBadge} capitalize">${u.role === 'rt' ? 'Ketua RT' : u.role}</span>
                     </td>
                     <td class="px-4 py-3 text-xs font-medium text-slate-600">
-                        ${u.role === 'admin' ? '<span class="text-amber-700">Semua Dusun (Penuh)</span>' : (u.dusun ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">${u.dusun}</span>` : 'Semua Dusun')}
+                        ${wilayahText}
                     </td>
                     <td class="px-4 py-3 text-right">
                         ${u.username !== 'admin' ? `<button onclick="deleteUser(${u.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Default</span>'}
                     </td>
                 </tr>
-            `).join('');
+            `}).join('');
         }
 
         document.getElementById('form-user').addEventListener('submit', function(e) {
@@ -1886,7 +2033,8 @@
                 username: document.getElementById('u-username').value,
                 password: document.getElementById('u-password').value,
                 role: role,
-                dusun: role === 'admin' ? '' : document.getElementById('u-dusun').value
+                dusun: role === 'admin' ? '' : document.getElementById('u-dusun').value,
+                rt: role === 'rt' ? document.getElementById('u-rt').value : ''
             });
             saveData();
             closeModal('modal-user');
@@ -2101,6 +2249,15 @@
             } else if (type === 'meninggal') {
                 headers = ['Tanggal Meninggal', 'NIK / Nama', 'Penyebab', 'Tempat Pemakaman'];
                 rows = appData.meninggal.map(m => [m.tgl, m.nama, m.penyebab, m.makam]);
+            } else if (type === 'bansos') {
+                if (!currentUser || currentUser.role !== 'admin') {
+                    showToast('Export data bansos hanya untuk Admin!');
+                    return;
+                }
+                headers = ['NIK', 'No KK', 'Nama Lengkap', 'Dusun', 'RT', 'Status Bansos'];
+                rows = appData.penduduk.map(p => [
+                    `="${p.nik}"`, `="${p.kk}"`, p.nama, p.dusun || '', p.rt || '', p.bansos || 'Non-Penerima'
+                ]);
             }
 
             if (rows.length === 0 && !allowEmptyTemplate) {
@@ -2470,6 +2627,7 @@
                                 if (id === 'laporan' && typeof renderReportPreview === 'function') renderReportPreview();
                                 if (id === 'wilayah' && typeof renderWilayahTable === 'function') renderWilayahTable();
                                 if (id === 'pengguna' && typeof renderUserTable === 'function') renderUserTable();
+                                if (id === 'bansos' && typeof renderBansosTable === 'function') renderBansosTable();
                             }
                         }
                     } finally {
