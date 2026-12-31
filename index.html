@@ -664,6 +664,7 @@
                                 <th class="px-4 py-3">Nama Lengkap</th>
                                 <th class="px-4 py-3">Username</th>
                                 <th class="px-4 py-3">Hak Akses</th>
+                                <th class="px-4 py-3">Wilayah Tugas (Dusun)</th>
                                 <th class="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -1139,10 +1140,17 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Hak Akses *</label>
-                    <select id="u-role" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
-                        <option value="operator">Operator</option>
-                        <option value="admin">Admin</option>
+                    <select id="u-role" required onchange="toggleUserDusunField()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                        <option value="operator">Operator / Kadus</option>
+                        <option value="admin">Admin (Akses Penuh)</option>
                     </select>
+                </div>
+                <div id="u-dusun-wrapper">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Wilayah Tugas (Dusun)</label>
+                    <select id="u-dusun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                        <option value="">Semua Dusun</option>
+                    </select>
+                    <p class="text-[11px] text-slate-500 mt-1">Pilih dusun tertentu agar Kadus hanya bisa melihat & mengelola data warganya sendiri.</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
@@ -1262,8 +1270,8 @@
                 { id: 25, dusun: 'DASAN BARU', rt: '25', namaRt: 'H. MUSTAMIN', wilayahKerja: 'DASAN BILE & CENGOK' }
             ],
             users: [
-                { id: 1, name: 'Administrator', username: 'admin', password: '123', role: 'admin' },
-                { id: 2, name: 'Operator Desa', username: 'operator', password: '123', role: 'operator' }
+                { id: 1, name: 'Administrator', username: 'admin', password: '123', role: 'admin', dusun: '' },
+                { id: 2, name: 'Operator Desa', username: 'operator', password: '123', role: 'operator', dusun: '' }
             ],
             penduduk: [],
             kelahiran: [],
@@ -1338,8 +1346,9 @@
                     roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200';
                     roleBadge.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i> ADMIN (Akses Penuh)';
                 } else {
+                    const wilayahLabel = currentUser.dusun ? `KADUS ${currentUser.dusun}` : 'OPERATOR (Semua Dusun)';
                     roleBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200';
-                    roleBadge.innerHTML = '<i class="fa-solid fa-user-pen mr-1"></i> OPERATOR (Tidak Bisa Hapus Data)';
+                    roleBadge.innerHTML = `<i class="fa-solid fa-user-pen mr-1"></i> ${wilayahLabel}`;
                 }
             }
 
@@ -1456,7 +1465,7 @@
 
         // ==================== DASHBOARD ====================
         function renderDashboard() {
-            const aktif = appData.penduduk;
+            const aktif = getScopedPenduduk();
             const total = aktif.length;
             const laki = aktif.filter(p => p.jk === 'L').length;
             const perempuan = aktif.filter(p => p.jk === 'P').length;
@@ -1487,9 +1496,25 @@
         }
 
         // ==================== DATA PENDUDUK ====================
+        function getScopedPenduduk() {
+            if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                return appData.penduduk.filter(p => (p.dusun || '').toUpperCase() === currentUser.dusun.toUpperCase());
+            }
+            return appData.penduduk;
+        }
+
+        function getScopedWilayah() {
+            if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                return appData.wilayah.filter(w => w.dusun.toUpperCase() === currentUser.dusun.toUpperCase());
+            }
+            return appData.wilayah;
+        }
+
         function populateWilayahDropdowns() {
-            const uniqueDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
-            const uniqueRt = [...new Set(appData.wilayah.map(w => w.rt))];
+            const allUniqueDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
+            const scopedWilayah = getScopedWilayah();
+            const uniqueDusun = [...new Set(scopedWilayah.map(w => w.dusun))];
+            const uniqueRt = [...new Set(scopedWilayah.map(w => w.rt))];
 
             const fDusun = document.getElementById('filter-dusun');
             const pDusun = document.getElementById('p-dusun');
@@ -1497,13 +1522,23 @@
             const pRt = document.getElementById('p-rt');
             const sDusun = document.getElementById('scan-dusun');
             const sRt = document.getElementById('scan-rt');
+            const uDusun = document.getElementById('u-dusun');
 
-            if (fDusun) fDusun.innerHTML = '<option value="">Semua Dusun</option>' + uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
+            if (fDusun) {
+                if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                    fDusun.innerHTML = `<option value="${currentUser.dusun}">${currentUser.dusun}</option>`;
+                    fDusun.disabled = true;
+                } else {
+                    fDusun.innerHTML = '<option value="">Semua Dusun</option>' + uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
+                    fDusun.disabled = false;
+                }
+            }
             if (pDusun) pDusun.innerHTML = uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
             if (sDusun) sDusun.innerHTML = uniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
             if (fRt) fRt.innerHTML = '<option value="">Semua RT</option>' + uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
             if (pRt) pRt.innerHTML = uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
             if (sRt) sRt.innerHTML = uniqueRt.map(r => `<option value="${r}">RT ${r}</option>`).join('');
+            if (uDusun) uDusun.innerHTML = '<option value="">Semua Dusun</option>' + allUniqueDusun.map(d => `<option value="${d}">${d}</option>`).join('');
         }
 
         function resetFilters() {
@@ -1528,7 +1563,7 @@
             const fWn = document.getElementById('filter-wn').value;
             const fBansos = document.getElementById('filter-bansos').value;
 
-            const filtered = appData.penduduk.filter(p => {
+            const filtered = getScopedPenduduk().filter(p => {
                 const matchQ = p.nama.toLowerCase().includes(q) || p.nik.includes(q) || p.kk.includes(q);
                 return matchQ &&
                     (!fDusun || (p.dusun || '') === fDusun) &&
@@ -2113,6 +2148,19 @@
         });
 
         // ==================== PENGGUNA ====================
+        function toggleUserDusunField() {
+            const role = document.getElementById('u-role').value;
+            const wrapper = document.getElementById('u-dusun-wrapper');
+            if (wrapper) {
+                if (role === 'admin') {
+                    wrapper.classList.add('hidden');
+                    document.getElementById('u-dusun').value = '';
+                } else {
+                    wrapper.classList.remove('hidden');
+                }
+            }
+        }
+
         function renderUserTable() {
             const tbody = document.getElementById('user-table-body');
             tbody.innerHTML = appData.users.map(u => `
@@ -2121,6 +2169,9 @@
                     <td class="px-4 py-3 font-mono text-xs">${u.username}</td>
                     <td class="px-4 py-3">
                         <span class="px-2 py-0.5 rounded-full text-xs font-medium ${u.role === 'admin' ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-700'} capitalize">${u.role}</span>
+                    </td>
+                    <td class="px-4 py-3 text-xs font-medium text-slate-600">
+                        ${u.role === 'admin' ? '<span class="text-amber-700">Semua Dusun (Penuh)</span>' : (u.dusun ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">${u.dusun}</span>` : 'Semua Dusun')}
                     </td>
                     <td class="px-4 py-3 text-right">
                         ${u.username !== 'admin' ? `<button onclick="deleteUser(${u.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Default</span>'}
@@ -2131,16 +2182,19 @@
 
         document.getElementById('form-user').addEventListener('submit', function(e) {
             e.preventDefault();
+            const role = document.getElementById('u-role').value;
             appData.users.push({
                 id: Date.now(),
                 name: document.getElementById('u-nama').value,
                 username: document.getElementById('u-username').value,
                 password: document.getElementById('u-password').value,
-                role: document.getElementById('u-role').value
+                role: role,
+                dusun: role === 'admin' ? '' : document.getElementById('u-dusun').value
             });
             saveData();
             closeModal('modal-user');
             this.reset();
+            toggleUserDusunField();
             renderUserTable();
             showToast('Pengguna baru berhasil ditambahkan!');
         });
@@ -2160,13 +2214,14 @@
         }
 
         function renderWilayahTable() {
+            const scopedWilayah = getScopedWilayah();
             // Render Rekapitulasi per Dusun / Kadus
-            const uniqueDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
+            const uniqueDusun = [...new Set(scopedWilayah.map(w => w.dusun))];
             const rekapGrid = document.getElementById('dusun-rekap-grid');
             if (rekapGrid) {
                 rekapGrid.innerHTML = uniqueDusun.map(dusun => {
                     const stats = getWilayahStats(dusun, null);
-                    const jmlRt = appData.wilayah.filter(w => w.dusun === dusun).length;
+                    const jmlRt = scopedWilayah.filter(w => w.dusun === dusun).length;
                     return `
                         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
                             <div>
@@ -2184,7 +2239,7 @@
 
             // Render Tabel RT beserta jumlah KK & Warga
             const tbody = document.getElementById('wilayah-table-body');
-            tbody.innerHTML = appData.wilayah.map(w => {
+            tbody.innerHTML = scopedWilayah.map(w => {
                 const stats = getWilayahStats(w.dusun, w.rt);
                 return `
                 <tr class="hover:bg-slate-50">
