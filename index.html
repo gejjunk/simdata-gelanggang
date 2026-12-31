@@ -2162,6 +2162,9 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                 const validUser = appData.users.find(u => u.username === parsed.username && u.password === parsed.password) || parsed;
                 if (validUser && validUser.username) {
                     currentUser = validUser;
+                    // Langsung sembunyikan splash screen & login screen agar tidak terlihat memuat ulang
+                    const splash = document.getElementById('splash-screen');
+                    if (splash) splash.remove();
                     document.getElementById('login-screen').classList.add('hidden');
                     document.getElementById('main-app').classList.remove('hidden');
                     initApp();
