@@ -1475,7 +1475,8 @@
             // Kop Surat
             document.getElementById('kop-kabupaten').textContent = `PEMERINTAH ${s.kabupaten}`;
             document.getElementById('kop-kecamatan').textContent = s.kecamatan;
-            document.getElementById('kop-desa').textContent = `${s.desa} (${s.rtrw})`;
+            const rtrwText = (s.rtrw || '').trim();
+            document.getElementById('kop-desa').textContent = rtrwText ? `${s.desa} (${rtrwText})` : s.desa;
             document.getElementById('kop-alamat').textContent = `Alamat: ${s.alamat}`;
             document.getElementById('ttd-nama').textContent = s.kepala;
             document.getElementById('ttd-tanggal').textContent = `${s.desa}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
