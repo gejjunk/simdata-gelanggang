@@ -412,6 +412,150 @@
                         </button>
                     </div>
                 </div>
+            </section>
+
+            <!-- ==================== VIEW: DATA PENDUDUK ==================== -->
+            <section id="view-penduduk" class="app-view hidden space-y-5">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                    <div class="flex flex-1 gap-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                            <input type="text" id="filter-search" oninput="renderPendudukTable()" placeholder="Cari NIK, No. KK, atau Nama..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openScanKKModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-camera"></i> Scan KK (AI)
+                        </button>
+                        <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-import"></i> Import Excel
+                            <input type="file" accept=".csv" class="hidden" onchange="importFromCSV(event)">
+                        </label>
+                        <button onclick="openPendudukModal()" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Tambah Warga
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">NIK</th>
+                                <th class="px-4 py-3 whitespace-nowrap">No. KK</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Nama Lengkap</th>
+                                <th class="px-4 py-3 whitespace-nowrap">L/P</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Dusun / RT</th>
+                                <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="penduduk-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: KELAHIRAN ==================== -->
+            <section id="view-kelahiran" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Melahirkan</h2>
+                        <p class="text-xs text-slate-500">Catat kelahiran baru — otomatis tersimpan ke arsip kelahiran.</p>
+                    </div>
+                    <button onclick="openModal('modal-kelahiran')" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Kelahiran Baru
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal Lahir</th>
+                                <th class="px-4 py-3">Nama Bayi</th>
+                                <th class="px-4 py-3">L/P</th>
+                                <th class="px-4 py-3">Nama Ibu</th>
+                                <th class="px-4 py-3">No. KK</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kelahiran-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: PINDAH ==================== -->
+            <section id="view-pindah" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Pindah</h2>
+                        <p class="text-xs text-slate-500">Riwayat mutasi warga pindah masuk atau pindah keluar desa.</p>
+                    </div>
+                    <button onclick="openModal('modal-pindah')" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Penduduk Pindah
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Jenis</th>
+                                <th class="px-4 py-3">NIK / Nama</th>
+                                <th class="px-4 py-3">Alamat Asal / Tujuan</th>
+                                <th class="px-4 py-3">Alasan</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pindah-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: MENINGGAL ==================== -->
+            <section id="view-meninggal" class="app-view hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Meninggal</h2>
+                        <p class="text-xs text-slate-500">Arsip pencatatan warga yang telah meninggal dunia.</p>
+                    </div>
+                    <button onclick="openModal('modal-meninggal')" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Catat Kematian
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal Meninggal</th>
+                                <th class="px-4 py-3">NIK / Nama</th>
+                                <th class="px-4 py-3">Penyebab</th>
+                                <th class="px-4 py-3">Tempat Pemakaman</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meninggal-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW: CETAK LAPORAN ==================== -->
+            <section id="view-laporan" class="app-view hidden space-y-5">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 no-print">
+                    <select id="report-type" onchange="renderReportPreview()" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none">
+                        <option value="penduduk">Buku Induk Penduduk</option>
+                        <option value="kk">Rekap Kartu Keluarga (KK)</option>
+                        <option value="kelahiran">Laporan Kelahiran</option>
+                        <option value="pindah">Laporan Penduduk Pindah</option>
+                        <option value="meninggal">Laporan Penduduk Meninggal</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <button onclick="exportToCSV(document.getElementById('report-type').value)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i> Excel
+                        </button>
+                        <button onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                    </div>
+                </div>
 
                 <!-- Printable Paper Area -->
                 <div id="print-area" class="bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-slate-200 max-w-4xl mx-auto">
@@ -1386,42 +1530,265 @@
         // ==================== DASHBOARD ====================
         function renderDashboard() {
             const aktif = getScopedPenduduk();
-            const total = aktif.length;
-            const laki = aktif.filter(p => p.jk === 'L').length;
-            const perempuan = aktif.filter(p => p.jk === 'P').length;
-
             const setText = (id, val) => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = val;
             };
-
-            setText('stat-total', total);
+            setText('stat-total', aktif.length);
             setText('stat-lahir', appData.kelahiran.length);
             setText('stat-pindah', appData.pindah.length);
             setText('stat-meninggal', appData.meninggal.length);
+        }
 
-            setText('stat-laki', laki);
-            setText('stat-perempuan', perempuan);
+        // ==================== DATA PENDUDUK ====================
+        function openPendudukModal() {
+            document.getElementById('form-penduduk').reset();
+            document.getElementById('p-id').value = '';
+            document.getElementById('modal-penduduk-title').textContent = 'Tambah Data Penduduk';
+            openModal('modal-penduduk');
+        }
 
-            const pctL = total ? Math.round((laki / total) * 100) : 0;
-            const pctP = total ? Math.round((perempuan / total) * 100) : 0;
-            const barL = document.getElementById('bar-laki');
-            const barP = document.getElementById('bar-perempuan');
-            if (barL) barL.style.width = `${pctL}%`;
-            if (barP) barP.style.width = `${pctP}%`;
-            setText('pct-laki', `Laki-laki: ${pctL}%`);
-            setText('pct-perempuan', `Perempuan: ${pctP}%`);
+        function renderPendudukTable() {
+            const tbody = document.getElementById('penduduk-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('filter-search')?.value || '').toLowerCase();
+            const rows = getScopedPenduduk().filter(p =>
+                (p.nama || '').toLowerCase().includes(q) ||
+                (p.nik || '').includes(q) ||
+                (p.kk || '').includes(q)
+            );
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada data penduduk. Klik <b>Tambah Warga</b>, <b>Scan KK (AI)</b>, atau <b>Import Excel</b>.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono text-xs">${p.nik || '-'}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${p.kk || '-'}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">${p.nama || '-'}</td>
+                    <td class="px-4 py-3">${p.jk || '-'}</td>
+                    <td class="px-4 py-3 text-xs">${p.dusun || '-'} ${p.rt ? `(RT ${p.rt})` : ''}</td>
+                    <td class="px-4 py-3 text-xs">${p.statusKeluarga || '-'}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="deletePenduduk(${p.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
 
-            const regionInfo = document.getElementById('dashboard-region-info');
-            if (regionInfo) {
-                const s = appData.settings;
-                regionInfo.innerHTML = `
-                    <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Desa/Kel</span><span class="font-semibold text-right">${s.desa}</span></div>
-                    <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">RT / RW</span><span class="font-semibold text-right">${s.rtrw}</span></div>
-                    <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Kecamatan</span><span class="font-semibold text-right">${s.kecamatan}</span></div>
-                    <div class="flex justify-between border-b border-slate-100 pb-2"><span class="text-slate-500">Kabupaten</span><span class="font-semibold text-right">${s.kabupaten}</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Kepala Desa</span><span class="font-semibold text-right">${s.kepala}</span></div>
-                `;
+        document.getElementById('form-penduduk').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('p-id').value;
+            const record = {
+                id: id ? Number(id) : Date.now(),
+                nik: document.getElementById('p-nik').value.trim(),
+                kk: document.getElementById('p-kk').value.trim(),
+                nama: document.getElementById('p-nama').value.trim(),
+                jk: document.getElementById('p-jk').value,
+                tglLahir: document.getElementById('p-tgl-lahir').value,
+                agama: document.getElementById('p-agama').value,
+                statusKeluarga: document.getElementById('p-status-keluarga').value,
+                pendidikan: document.getElementById('p-pendidikan').value,
+                pekerjaan: document.getElementById('p-pekerjaan').value,
+                kawin: document.getElementById('p-kawin').value,
+                tinggal: document.getElementById('p-tinggal').value,
+                wn: document.getElementById('p-wn').value,
+                bansos: document.getElementById('p-bansos').value,
+                dusun: document.getElementById('p-dusun').value,
+                rt: document.getElementById('p-rt').value,
+                status: 'Aktif'
+            };
+            if (id) {
+                const idx = appData.penduduk.findIndex(x => x.id === Number(id));
+                if (idx > -1) appData.penduduk[idx] = record;
+            } else {
+                appData.penduduk.push(record);
+            }
+            saveData();
+            closeModal('modal-penduduk');
+            renderPendudukTable();
+            showToast('Data penduduk berhasil disimpan!');
+        });
+
+        function deletePenduduk(id) {
+            appData.penduduk = appData.penduduk.filter(p => p.id !== id);
+            saveData();
+            renderPendudukTable();
+            showToast('Data penduduk berhasil dihapus.');
+        }
+
+        // ==================== MUTASI: KELAHIRAN ====================
+        function renderKelahiranTable() {
+            const tbody = document.getElementById('kelahiran-table-body');
+            if (!tbody) return;
+            if (!appData.kelahiran || appData.kelahiran.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data kelahiran tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.kelahiran.map(k => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-xs">${formatDate(k.tgl)}</td>
+                    <td class="px-4 py-3 font-semibold">${k.nama}</td>
+                    <td class="px-4 py-3">${k.jk}</td>
+                    <td class="px-4 py-3">${k.ibu}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${k.kk}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="deleteKelahiran(${k.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-kelahiran').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.kelahiran.push({
+                id: Date.now(),
+                nama: document.getElementById('k-nama').value.trim(),
+                jk: document.getElementById('k-jk').value,
+                tgl: document.getElementById('k-tgl').value,
+                ibu: document.getElementById('k-ibu').value.trim(),
+                kk: document.getElementById('k-kk').value.trim()
+            });
+            saveData();
+            closeModal('modal-kelahiran');
+            this.reset();
+            renderKelahiranTable();
+            showToast('Data kelahiran berhasil dicatat!');
+        });
+
+        function deleteKelahiran(id) {
+            appData.kelahiran = appData.kelahiran.filter(k => k.id !== id);
+            saveData();
+            renderKelahiranTable();
+            showToast('Data kelahiran dihapus.');
+        }
+
+        // ==================== MUTASI: PINDAH ====================
+        function renderPindahTable() {
+            const tbody = document.getElementById('pindah-table-body');
+            if (!tbody) return;
+            if (!appData.pindah || appData.pindah.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data penduduk pindah tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.pindah.map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-xs">${formatDate(p.tgl)}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${p.jenis === 'Masuk' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${p.jenis}</span></td>
+                    <td class="px-4 py-3 font-semibold">${p.nama}</td>
+                    <td class="px-4 py-3 text-xs">${p.alamat}</td>
+                    <td class="px-4 py-3 text-xs">${p.alasan}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="deletePindah(${p.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-pindah').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.pindah.push({
+                id: Date.now(),
+                jenis: document.getElementById('pd-jenis').value,
+                tgl: document.getElementById('pd-tgl').value,
+                nama: document.getElementById('pd-nama').value.trim(),
+                alamat: document.getElementById('pd-alamat').value.trim(),
+                alasan: document.getElementById('pd-alasan').value.trim()
+            });
+            saveData();
+            closeModal('modal-pindah');
+            this.reset();
+            renderPindahTable();
+            showToast('Data penduduk pindah berhasil dicatat!');
+        });
+
+        function deletePindah(id) {
+            appData.pindah = appData.pindah.filter(p => p.id !== id);
+            saveData();
+            renderPindahTable();
+            showToast('Data pindah dihapus.');
+        }
+
+        // ==================== MUTASI: MENINGGAL ====================
+        function renderMeninggalTable() {
+            const tbody = document.getElementById('meninggal-table-body');
+            if (!tbody) return;
+            if (!appData.meninggal || appData.meninggal.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada data kematian tercatat.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appData.meninggal.map(m => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-xs">${formatDate(m.tgl)}</td>
+                    <td class="px-4 py-3 font-semibold">${m.nama}</td>
+                    <td class="px-4 py-3 text-xs">${m.penyebab}</td>
+                    <td class="px-4 py-3 text-xs">${m.makam}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="deleteMeninggal(${m.id})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('form-meninggal').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appData.meninggal.push({
+                id: Date.now(),
+                tgl: document.getElementById('m-tgl').value,
+                nama: document.getElementById('m-nama').value.trim(),
+                penyebab: document.getElementById('m-penyebab').value.trim(),
+                makam: document.getElementById('m-makam').value.trim()
+            });
+            saveData();
+            closeModal('modal-meninggal');
+            this.reset();
+            renderMeninggalTable();
+            showToast('Data kematian berhasil dicatat!');
+        });
+
+        function deleteMeninggal(id) {
+            appData.meninggal = appData.meninggal.filter(m => m.id !== id);
+            saveData();
+            renderMeninggalTable();
+            showToast('Data kematian dihapus.');
+        }
+
+        // ==================== LAPORAN PREVIEW ====================
+        function renderReportPreview() {
+            const type = document.getElementById('report-type')?.value || 'penduduk';
+            const content = document.getElementById('report-content');
+            const titleEl = document.getElementById('report-title');
+            if (!content || !titleEl) return;
+
+            const scoped = getScopedPenduduk();
+            if (type === 'penduduk') {
+                titleEl.textContent = 'BUKU INDUK PENDUDUK';
+                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
+                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">NIK</th><th class="border border-slate-400 p-2">Nama</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Dusun / RT</th></tr></thead>
+                    <tbody>${scoped.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2 font-mono">${p.nik}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2 text-center">${p.jk}</td><td class="border border-slate-400 p-2">${p.dusun || ''} RT ${p.rt || ''}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
+            } else if (type === 'kelahiran') {
+                titleEl.textContent = 'LAPORAN KELAHIRAN PENDUDUK';
+                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
+                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Nama Bayi</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Nama Ibu</th></tr></thead>
+                    <tbody>${appData.kelahiran.map((k, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(k.tgl)}</td><td class="border border-slate-400 p-2">${k.nama}</td><td class="border border-slate-400 p-2 text-center">${k.jk}</td><td class="border border-slate-400 p-2">${k.ibu}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
+            } else if (type === 'pindah') {
+                titleEl.textContent = 'LAPORAN PENDUDUK PINDAH';
+                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
+                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Jenis</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Alamat</th></tr></thead>
+                    <tbody>${appData.pindah.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(p.tgl)}</td><td class="border border-slate-400 p-2">${p.jenis}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2">${p.alamat}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
+            } else if (type === 'meninggal') {
+                titleEl.textContent = 'LAPORAN PENDUDUK MENINGGAL';
+                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
+                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Penyebab</th><th class="border border-slate-400 p-2">Pemakaman</th></tr></thead>
+                    <tbody>${appData.meninggal.map((m, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(m.tgl)}</td><td class="border border-slate-400 p-2">${m.nama}</td><td class="border border-slate-400 p-2">${m.penyebab}</td><td class="border border-slate-400 p-2">${m.makam}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
+            } else {
+                titleEl.textContent = 'REKAPITULASI KARTU KELUARGA (KK)';
+                const grouped = {};
+                scoped.forEach(p => { if (!grouped[p.kk]) grouped[p.kk] = []; grouped[p.kk].push(p); });
+                const entries = Object.entries(grouped);
+                content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
+                    <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">No. KK</th><th class="border border-slate-400 p-2">Kepala Keluarga</th><th class="border border-slate-400 p-2">Jml Anggota</th></tr></thead>
+                    <tbody>${entries.map(([kk, m], i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2 font-mono">${kk}</td><td class="border border-slate-400 p-2">${(m.find(x => x.statusKeluarga === 'Kepala Keluarga') || m[0])?.nama || '-'}</td><td class="border border-slate-400 p-2 text-center">${m.length}</td></tr>`).join('') || '<tr><td colspan="4" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
             }
         }
 
@@ -1513,7 +1880,6 @@
 
         function renderWilayahTable() {
             const scopedWilayah = getScopedWilayah();
-            // Render Rekapitulasi per Dusun / Kadus
             const uniqueDusun = [...new Set(scopedWilayah.map(w => w.dusun))];
             const rekapGrid = document.getElementById('dusun-rekap-grid');
             if (rekapGrid) {
@@ -1535,7 +1901,6 @@
                 }).join('');
             }
 
-            // Render Tabel RT beserta jumlah KK & Warga
             const tbody = document.getElementById('wilayah-table-body');
             tbody.innerHTML = scopedWilayah.map(w => {
                 const stats = getWilayahStats(w.dusun, w.rt);
@@ -1619,7 +1984,6 @@
                 (p.dusun || '').toUpperCase() === dusun.toUpperCase() &&
                 (!rt || (p.rt || '') === rt)
             );
-
             const titleEl = document.getElementById('dkk-title');
             const subtitleEl = document.getElementById('dkk-subtitle');
             const contentEl = document.getElementById('dkk-content');
@@ -1637,12 +2001,7 @@
             subtitleEl.textContent = `${kkEntries.length} Kartu Keluarga • ${warga.length} Total Warga`;
 
             if (kkEntries.length === 0) {
-                contentEl.innerHTML = `
-                    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400">
-                        <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
-                        <p class="text-sm">Belum ada data KK / warga yang terdaftar di wilayah ini.</p>
-                    </div>
-                `;
+                contentEl.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400"><i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i><p class="text-sm">Belum ada data KK / warga yang terdaftar di wilayah ini.</p></div>`;
             } else {
                 contentEl.innerHTML = kkEntries.map(([noKK, anggota]) => {
                     const kepala = anggota.find(a => a.statusKeluarga === 'Kepala Keluarga') || anggota[0];
@@ -1653,31 +2012,11 @@
                                     <p class="text-xs text-slate-500 font-medium">No. KK: <span class="font-mono font-bold text-slate-800">${noKK}</span></p>
                                     <p class="text-sm font-bold text-sky-800">Kepala Keluarga: ${kepala ? kepala.nama : '-'}</p>
                                 </div>
-                                <span class="self-start sm:self-center text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full">
-                                    ${anggota.length} Anggota
-                                </span>
+                                <span class="self-start sm:self-center text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full">${anggota.length} Anggota</span>
                             </div>
-                            <ul class="divide-y divide-slate-100 text-xs">
-                                ${anggota.map(a => `
-                                    <li class="px-4 py-2 flex items-center justify-between hover:bg-slate-50">
-                                        <div>
-                                            <button type="button" onclick="closeModal('modal-daftar-kk'); openDetailWarga(${a.id});" class="font-semibold text-primary-700 hover:underline text-left">
-                                                ${a.nama}
-                                            </button>
-                                            <span class="text-slate-400 font-mono ml-1.5">(${a.nik})</span>
-                                        </div>
-                                        <div class="flex items-center gap-2 shrink-0">
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${a.jk === 'L' ? 'bg-sky-50 text-sky-700' : 'bg-pink-50 text-pink-700'}">${a.jk}</span>
-                                            <span class="text-slate-500">${a.statusKeluarga}</span>
-                                        </div>
-                                    </li>
-                                `).join('')}
-                            </ul>
-                        </div>
-                    `;
+                        </div>`;
                 }).join('');
             }
-
             openModal('modal-daftar-kk');
         }
 
@@ -1695,14 +2034,12 @@
                     `="${p.nik}"`, `="${p.kk}"`, p.nama, p.jk, p.tglLahir, p.statusKeluarga, p.pendidikan, p.pekerjaan, p.agama, p.dusun || '', p.rt || '', p.status || 'Aktif'
                 ]);
             } else if (type === 'template_kk') {
-                allowEmptyTemplate = true;
                 filename = `template_KK_F101_${new Date().toISOString().slice(0, 10)}.csv`;
                 headers = ['No KK', 'NIK', 'Nama Lengkap', 'Jenis Kelamin', 'Tanggal Lahir', 'Agama', 'Pendidikan', 'Pekerjaan', 'Status Perkawinan', 'Status Hubungan Dalam Keluarga (SHDK)', 'Kewarganegaraan', 'Dusun', 'RT'];
                 rows = scopedData.map(p => [
                     `="${p.kk}"`, `="${p.nik}"`, p.nama, p.jk, p.tglLahir, p.agama || '', p.pendidikan || '', p.pekerjaan || '', p.kawin || '', p.statusKeluarga || '', p.wn || 'WNI', p.dusun || '', p.rt || ''
                 ]);
             } else if (type === 'template_akta') {
-                allowEmptyTemplate = true;
                 filename = `template_AktaLahir_F201_${new Date().toISOString().slice(0, 10)}.csv`;
                 headers = ['No KK', 'Nama Lengkap Bayi', 'Jenis Kelamin', 'Tanggal Lahir', 'Nama Ibu', 'NIK Ibu', 'Nama Ayah', 'NIK Ayah', 'Nama Saksi 1', 'Nama Saksi 2'];
                 rows = appData.kelahiran.map(k => [
@@ -1711,10 +2048,7 @@
             } else if (type === 'kk') {
                 headers = ['No KK', 'Kepala Keluarga', 'Jumlah Anggota', 'Dusun'];
                 const grouped = {};
-                scopedData.forEach(p => {
-                    if (!grouped[p.kk]) grouped[p.kk] = [];
-                    grouped[p.kk].push(p);
-                });
+                scopedData.forEach(p => { if (!grouped[p.kk]) grouped[p.kk] = []; grouped[p.kk].push(p); });
                 rows = Object.entries(grouped).map(([kk, members]) => {
                     const kepala = members.find(m => m.statusKeluarga === 'Kepala Keluarga') || members[0];
                     return [`="${kk}"`, kepala ? kepala.nama : '-', members.length, kepala ? (kepala.dusun || '') : ''];
@@ -1726,27 +2060,19 @@
                 ]);
             } else if (type === 'kelahiran') {
                 headers = ['Tanggal Lahir', 'Nama Bayi', 'Jenis Kelamin', 'Nama Ibu', 'No KK'];
-                rows = appData.kelahiran.map(k => [
-                    k.tgl, k.nama, k.jk, k.ibu, `="${k.kk}"`
-                ]);
+                rows = appData.kelahiran.map(k => [k.tgl, k.nama, k.jk, k.ibu, `="${k.kk}"`]);
             } else if (type === 'pindah') {
                 headers = ['Tanggal', 'Jenis Pindah', 'NIK / Nama', 'Alamat Asal/Tujuan', 'Alasan'];
-                rows = appData.pindah.map(p => [
-                    p.tgl, p.jenis, p.nama, p.alamat, p.alasan
-                ]);
+                rows = appData.pindah.map(p => [p.tgl, p.jenis, p.nama, p.alamat, p.alasan]);
             } else if (type === 'meninggal') {
                 headers = ['Tanggal Meninggal', 'NIK / Nama', 'Penyebab', 'Tempat Pemakaman'];
-                rows = appData.meninggal.map(m => [
-                    m.tgl, m.nama, m.penyebab, m.makam
-                ]);
+                rows = appData.meninggal.map(m => [m.tgl, m.nama, m.penyebab, m.makam]);
             }
 
             if (rows.length === 0 && !allowEmptyTemplate) {
                 showToast('Tidak ada data untuk diekspor!');
                 return;
             }
-
-            // Format CSV with BOM so Excel opens UTF-8 properly
             const escapeCSV = val => `"${String(val).replace(/"/g, '""')}"`;
             const csvContent = '\uFEFF' + [
                 headers.map(escapeCSV).join(','),
@@ -1762,7 +2088,6 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-
             showToast(`Berhasil mengunduh ${filename}!`);
         }
 
@@ -1774,12 +2099,8 @@
             for (let i = 0; i < line.length; i++) {
                 const ch = line[i];
                 if (ch === '"') {
-                    if (inQuotes && line[i + 1] === '"') {
-                        current += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
+                    if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
                 } else if (ch === delimiter && !inQuotes) {
                     result.push(current.trim());
                     current = '';
@@ -1798,60 +2119,41 @@
         function importFromCSV(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const text = e.target.result.replace(/^\uFEFF/, '');
                     const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-                    if (lines.length < 2) {
-                        showToast('File CSV kosong atau tidak memiliki baris data!');
-                        return;
-                    }
-
-                    // Deteksi pemisah kolom (koma atau titik koma dari Excel Indonesia)
+                    if (lines.length < 2) { showToast('File CSV kosong atau tidak memiliki baris data!'); return; }
                     const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
                     let importedCount = 0;
                     const baseId = Date.now();
-
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCSVLine(lines[i], delimiter);
                         if (cols.length < 3) continue;
-
                         const nik = cleanExcelFormula(cols[0]);
                         const kk = cleanExcelFormula(cols[1]);
                         const nama = cleanExcelFormula(cols[2]);
                         if (!nik || !nama) continue;
-
                         const jkRaw = cleanExcelFormula(cols[3]).toUpperCase();
                         const jk = jkRaw.startsWith('P') ? 'P' : 'L';
-                        const tglLahir = cleanExcelFormula(cols[4]);
-                        const statusKeluarga = cleanExcelFormula(cols[5]) || 'Anak';
-                        const pendidikan = cleanExcelFormula(cols[6]) || 'Belum Sekolah';
-                        const pekerjaan = cleanExcelFormula(cols[7]) || 'Belum Bekerja';
-                        const agama = cleanExcelFormula(cols[8]) || 'Islam';
-                        const dusun = cleanExcelFormula(cols[9]) || '';
-                        const rt = cleanExcelFormula(cols[10]) || '';
-                        const status = cleanExcelFormula(cols[11]) || 'Aktif';
-
-                        // Update jika NIK sudah ada, atau tambah baru jika belum ada
                         const existingIdx = appData.penduduk.findIndex(p => p.nik === nik);
                         const record = {
                             id: existingIdx > -1 ? appData.penduduk[existingIdx].id : baseId + i,
-                            nik, kk, nama, jk, tglLahir, statusKeluarga, pendidikan, pekerjaan, agama,
-                            dusun: dusun || (existingIdx > -1 ? (appData.penduduk[existingIdx].dusun || '') : ''),
-                            rt: rt || (existingIdx > -1 ? (appData.penduduk[existingIdx].rt || '') : ''),
-                            status
+                            nik, kk, nama, jk,
+                            tglLahir: cleanExcelFormula(cols[4]),
+                            statusKeluarga: cleanExcelFormula(cols[5]) || 'Anak',
+                            pendidikan: cleanExcelFormula(cols[6]) || 'Belum Sekolah',
+                            pekerjaan: cleanExcelFormula(cols[7]) || 'Belum Bekerja',
+                            agama: cleanExcelFormula(cols[8]) || 'Islam',
+                            dusun: cleanExcelFormula(cols[9]) || '',
+                            rt: cleanExcelFormula(cols[10]) || '',
+                            status: cleanExcelFormula(cols[11]) || 'Aktif'
                         };
-
-                        if (existingIdx > -1) {
-                            appData.penduduk[existingIdx] = { ...appData.penduduk[existingIdx], ...record };
-                        } else {
-                            appData.penduduk.push(record);
-                        }
+                        if (existingIdx > -1) appData.penduduk[existingIdx] = { ...appData.penduduk[existingIdx], ...record };
+                        else appData.penduduk.push(record);
                         importedCount++;
                     }
-
                     saveData();
                     renderPendudukTable();
                     showToast(`Berhasil mengimpor ${importedCount} data penduduk dari Excel/CSV!`);
@@ -1867,7 +2169,6 @@
         // ==================== SCAN FOTO KK (AI OCR) ====================
         let scannedKKMembers = [];
         let liveCameraStream = null;
-
         async function openLiveCamera() {
             const video = document.getElementById('live-camera-video');
             const camBox = document.getElementById('live-camera-box');
@@ -1875,7 +2176,6 @@
             const preview = document.getElementById('scan-preview-img');
             const reupload = document.getElementById('scan-reupload-btns');
             const errEl = document.getElementById('scan-error');
-
             errEl.classList.add('hidden');
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 document.getElementById('scan-kk-camera').click();
@@ -1883,47 +2183,32 @@
             }
             try {
                 stopLiveCamera();
-                liveCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' } },
-                    audio: false
-                });
+                liveCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
                 video.srcObject = liveCameraStream;
-                placeholder.classList.add('hidden');
-                preview.classList.add('hidden');
-                reupload.classList.add('hidden');
-                camBox.classList.remove('hidden');
+                placeholder.classList.add('hidden'); preview.classList.add('hidden'); reupload.classList.add('hidden'); camBox.classList.remove('hidden');
             } catch (err) {
-                errEl.innerHTML = '<strong>Kamera langsung tidak diizinkan oleh browser/iFrame Preview.</strong><br>Silakan foto KK menggunakan aplikasi Kamera HP Anda terlebih dahulu, lalu tekan <b>"Pilih dari Galeri"</b>. Atau download file HTML ini dan buka langsung di Chrome/Safari agar kamera bisa menyala.';
+                errEl.innerHTML = '<strong>Kamera langsung tidak diizinkan.</strong> Silakan tekan <b>"Pilih dari Galeri"</b>.';
                 errEl.classList.remove('hidden');
             }
         }
-
         function stopLiveCamera() {
-            if (liveCameraStream) {
-                liveCameraStream.getTracks().forEach(t => t.stop());
-                liveCameraStream = null;
-            }
+            if (liveCameraStream) { liveCameraStream.getTracks().forEach(t => t.stop()); liveCameraStream = null; }
             const camBox = document.getElementById('live-camera-box');
             if (camBox) camBox.classList.add('hidden');
             const preview = document.getElementById('scan-preview-img');
             const placeholder = document.getElementById('scan-placeholder');
-            if (preview && preview.classList.contains('hidden') && placeholder) {
-                placeholder.classList.remove('hidden');
-            }
+            if (preview && preview.classList.contains('hidden') && placeholder) placeholder.classList.remove('hidden');
         }
-
         function captureLivePhoto() {
             const video = document.getElementById('live-camera-video');
             const canvas = document.getElementById('live-camera-canvas');
             if (!video.videoWidth) return;
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
             canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
             const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
             stopLiveCamera();
             processScanKKDataUrl(dataUrl, 'image/jpeg');
         }
-
         function openScanKKModal() {
             stopLiveCamera();
             scannedKKMembers = [];
@@ -1938,175 +2223,68 @@
             document.getElementById('btn-save-scan').disabled = true;
             openModal('modal-scan-kk');
         }
-
-        function updateScanKKNumber(val) {
-            scannedKKMembers.forEach(m => { m.kk = val; });
-        }
-
-        function updateScanMember(idx, field, val) {
-            if (scannedKKMembers[idx]) scannedKKMembers[idx][field] = val;
-        }
-
-        function removeScanMember(idx) {
-            scannedKKMembers.splice(idx, 1);
-            renderScanResultTable();
-        }
-
+        function updateScanKKNumber(val) { scannedKKMembers.forEach(m => { m.kk = val; }); }
+        function updateScanMember(idx, field, val) { if (scannedKKMembers[idx]) scannedKKMembers[idx][field] = val; }
+        function removeScanMember(idx) { scannedKKMembers.splice(idx, 1); renderScanResultTable(); }
         function renderScanResultTable() {
             document.getElementById('scan-count').textContent = scannedKKMembers.length;
             document.getElementById('scan-result-tbody').innerHTML = scannedKKMembers.map((m, i) => `
                 <tr>
-                    <td class="p-1.5">
-                        <input type="text" value="${m.nik}" oninput="updateScanMember(${i}, 'nik', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-mono text-xs outline-none focus:border-indigo-500">
-                    </td>
-                    <td class="p-1.5">
-                        <input type="text" value="${m.nama}" oninput="updateScanMember(${i}, 'nama', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-semibold text-xs outline-none focus:border-indigo-500">
-                    </td>
-                    <td class="p-1.5">
-                        <select onchange="updateScanMember(${i}, 'jk', this.value)" class="w-full px-1 py-1 border border-slate-200 rounded bg-white text-xs outline-none">
-                            <option value="L" ${m.jk === 'L' ? 'selected' : ''}>L</option>
-                            <option value="P" ${m.jk === 'P' ? 'selected' : ''}>P</option>
-                        </select>
-                    </td>
-                    <td class="p-1.5">
-                        <input type="date" value="${m.tglLahir}" onchange="updateScanMember(${i}, 'tglLahir', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded text-xs outline-none focus:border-indigo-500">
-                    </td>
-                    <td class="p-1.5">
-                        <select onchange="updateScanMember(${i}, 'statusKeluarga', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded bg-white text-xs outline-none">
-                            <option value="Kepala Keluarga" ${m.statusKeluarga === 'Kepala Keluarga' ? 'selected' : ''}>Kepala Keluarga</option>
-                            <option value="Istri" ${m.statusKeluarga === 'Istri' ? 'selected' : ''}>Istri</option>
-                            <option value="Anak" ${m.statusKeluarga === 'Anak' ? 'selected' : ''}>Anak</option>
-                            <option value="Famili Lain" ${m.statusKeluarga === 'Famili Lain' ? 'selected' : ''}>Famili Lain</option>
-                        </select>
-                    </td>
-                    <td class="p-1.5 text-center">
-                        <button type="button" onclick="removeScanMember(${i})" class="text-red-500 hover:bg-red-50 p-1 rounded" title="Hapus baris"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td class="p-1.5"><input type="text" value="${m.nik}" oninput="updateScanMember(${i}, 'nik', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-mono text-xs outline-none"></td>
+                    <td class="p-1.5"><input type="text" value="${m.nama}" oninput="updateScanMember(${i}, 'nama', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded font-semibold text-xs outline-none"></td>
+                    <td class="p-1.5"><select onchange="updateScanMember(${i}, 'jk', this.value)" class="w-full px-1 py-1 border border-slate-200 rounded bg-white text-xs outline-none"><option value="L" ${m.jk === 'L' ? 'selected' : ''}>L</option><option value="P" ${m.jk === 'P' ? 'selected' : ''}>P</option></select></td>
+                    <td class="p-1.5"><input type="date" value="${m.tglLahir}" onchange="updateScanMember(${i}, 'tglLahir', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded text-xs outline-none"></td>
+                    <td class="p-1.5"><select onchange="updateScanMember(${i}, 'statusKeluarga', this.value)" class="w-full px-1.5 py-1 border border-slate-200 rounded bg-white text-xs outline-none"><option value="Kepala Keluarga" ${m.statusKeluarga === 'Kepala Keluarga' ? 'selected' : ''}>Kepala Keluarga</option><option value="Istri" ${m.statusKeluarga === 'Istri' ? 'selected' : ''}>Istri</option><option value="Anak" ${m.statusKeluarga === 'Anak' ? 'selected' : ''}>Anak</option><option value="Famili Lain" ${m.statusKeluarga === 'Famili Lain' ? 'selected' : ''}>Famili Lain</option></select></td>
+                    <td class="p-1.5 text-center"><button type="button" onclick="removeScanMember(${i})" class="text-red-500 hover:bg-red-50 p-1 rounded"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`).join('');
             document.getElementById('btn-save-scan').disabled = scannedKKMembers.length === 0;
         }
-
         async function handleScanKKUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = function(e) {
-                processScanKKDataUrl(e.target.result, file.type || 'image/jpeg');
-            };
+            reader.onload = function(e) { processScanKKDataUrl(e.target.result, file.type || 'image/jpeg'); };
             reader.readAsDataURL(file);
         }
-
         async function processScanKKDataUrl(dataUrl, mimeType) {
             const preview = document.getElementById('scan-preview-img');
-            preview.src = dataUrl;
-            preview.classList.remove('hidden');
+            preview.src = dataUrl; preview.classList.remove('hidden');
             document.getElementById('scan-reupload-btns').classList.remove('hidden');
             document.getElementById('scan-placeholder').classList.add('hidden');
             document.getElementById('scan-loading').classList.remove('hidden');
             document.getElementById('scan-error').classList.add('hidden');
             document.getElementById('scan-result-area').classList.add('hidden');
             document.getElementById('btn-save-scan').disabled = true;
-
             try {
                 const base64Data = dataUrl.split(',')[1];
-                const prompt = `Ekstrak semua data anggota keluarga dari foto Kartu Keluarga (KK) Indonesia ini.
-Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) sesuai skema berikut:
-{
-  "no_kk": "nomor KK 16 digit",
-  "anggota": [
-    {
-      "nik": "NIK 16 digit",
-      "nama": "Nama Lengkap",
-      "jk": "L atau P",
-      "tglLahir": "YYYY-MM-DD",
-      "agama": "Islam/Kristen/Katolik/Hindu/Buddha/Konghucu",
-      "pendidikan": "Belum Sekolah/SD/Sederajat/SMP/Sederajat/SMA/SMK/Diploma/D3/Sarjana/S1/Pasca Sarjana/S2",
-      "pekerjaan": "pekerjaan",
-      "kawin": "Belum Kawin/Kawin/Cerai Hidup/Cerai Mati",
-      "statusKeluarga": "Kepala Keluarga/Istri/Anak/Famili Lain"
-    }
-  ]
-}`;
-
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { mimeType: mimeType, data: base64Data } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
-                };
-
-                const res = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                const prompt = `Ekstrak semua data anggota keluarga dari foto Kartu Keluarga (KK) Indonesia ini. Kembalikan HANYA format JSON: {"no_kk": "...", "anggota": [{"nik": "...", "nama": "...", "jk": "L/P", "tglLahir": "YYYY-MM-DD", "agama": "...", "pendidikan": "...", "pekerjaan": "...", "kawin": "...", "statusKeluarga": "..."}]}`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }], generationConfig: { responseMimeType: "application/json" } })
                 });
-                if (!res.ok) throw new Error('Gagal terhubung ke layanan AI. Coba beberapa saat lagi.');
+                if (!res.ok) throw new Error('Gagal terhubung ke layanan AI.');
                 const jsonRes = await res.json();
-                const text = jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!text) throw new Error('Tidak dapat membaca teks dari gambar KK.');
-
-                const parsed = JSON.parse(text);
+                const parsed = JSON.parse(jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
                 const noKK = parsed.no_kk || '';
-                const anggota = Array.isArray(parsed.anggota) ? parsed.anggota : [];
-
-                scannedKKMembers = anggota.map(m => ({
-                    kk: noKK,
-                    nik: m.nik || '',
-                    nama: m.nama || '',
-                    jk: (m.jk === 'P' || String(m.jk).toLowerCase().includes('perempuan')) ? 'P' : 'L',
-                    tglLahir: m.tglLahir || '',
-                    agama: m.agama || 'Islam',
-                    pendidikan: m.pendidikan || 'Belum Sekolah',
-                    pekerjaan: m.pekerjaan || 'Belum Bekerja',
-                    kawin: m.kawin || 'Belum Kawin',
-                    statusKeluarga: m.statusKeluarga || 'Anak',
-                    tinggal: 'Tetap',
-                    wn: 'WNI',
-                    bansos: 'Non-Penerima',
-                    status: 'Aktif'
-                }));
-
+                scannedKKMembers = (parsed.anggota || []).map(m => ({ kk: noKK, nik: m.nik || '', nama: m.nama || '', jk: (m.jk === 'P') ? 'P' : 'L', tglLahir: m.tglLahir || '', agama: m.agama || 'Islam', pendidikan: m.pendidikan || 'Belum Sekolah', pekerjaan: m.pekerjaan || 'Belum Bekerja', kawin: m.kawin || 'Belum Kawin', statusKeluarga: m.statusKeluarga || 'Anak', tinggal: 'Tetap', wn: 'WNI', bansos: 'Non-Penerima', status: 'Aktif' }));
                 document.getElementById('scan-kk-input-edit').value = noKK;
                 renderScanResultTable();
                 document.getElementById('scan-result-area').classList.remove('hidden');
             } catch (err) {
-                const errEl = document.getElementById('scan-error');
-                errEl.textContent = err.message || 'Terjadi kesalahan saat memindai foto KK.';
-                errEl.classList.remove('hidden');
+                document.getElementById('scan-error').textContent = err.message;
+                document.getElementById('scan-error').classList.remove('hidden');
             } finally {
                 document.getElementById('scan-loading').classList.add('hidden');
             }
         }
-
         function saveScannedKK() {
             if (scannedKKMembers.length === 0) return;
             const dusun = document.getElementById('scan-dusun').value;
             const rt = document.getElementById('scan-rt').value;
             const baseId = Date.now();
-
-            scannedKKMembers.forEach((m, idx) => {
-                appData.penduduk.push({
-                    ...m,
-                    id: baseId + idx,
-                    dusun: dusun,
-                    rt: rt
-                });
-            });
-
-            saveData();
-            closeModal('modal-scan-kk');
-            renderPendudukTable();
-            showToast(`${scannedKKMembers.length} anggota KK berhasil disimpan ke Data Penduduk!`);
+            scannedKKMembers.forEach((m, idx) => appData.penduduk.push({ ...m, id: baseId + idx, dusun, rt }));
+            saveData(); closeModal('modal-scan-kk'); renderPendudukTable();
+            showToast(`${scannedKKMembers.length} anggota KK berhasil disimpan!`);
         }
 
         // ==================== UI HELPERS ====================
@@ -2117,30 +2295,22 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
             sidebar.classList.toggle('-translate-x-full');
             overlay.classList.toggle('hidden');
         }
-
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {
-                    showToast('Mode layar penuh tidak didukung atau diblokir oleh browser.');
-                });
+                document.documentElement.requestFullscreen().catch(() => showToast('Mode layar penuh tidak didukung.'));
             } else {
                 document.exitFullscreen().catch(() => {});
             }
         }
-
         function openModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.remove('hidden');
         }
-
         function closeModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
-            if (id === 'modal-scan-kk' && typeof stopLiveCamera === 'function') {
-                stopLiveCamera();
-            }
+            if (id === 'modal-scan-kk' && typeof stopLiveCamera === 'function') stopLiveCamera();
         }
-
         let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById('toast');
@@ -2149,15 +2319,11 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
             toastMsg.textContent = msg;
             toast.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3000);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
-        // Initial login screen region update
         applySettingsUI();
 
-        // Auto-restore sesi login agar tidak perlu login ulang saat refresh
         (function restoreSession() {
             try {
                 const saved = localStorage.getItem('simdata_current_user');
@@ -2166,7 +2332,6 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                 const validUser = appData.users.find(u => u.username === parsed.username && u.password === parsed.password) || parsed;
                 if (validUser && validUser.username) {
                     currentUser = validUser;
-                    // Langsung sembunyikan splash screen & login screen agar tidak terlihat memuat ulang
                     const splash = document.getElementById('splash-screen');
                     if (splash) splash.remove();
                     document.getElementById('login-screen').classList.add('hidden');
@@ -2178,7 +2343,6 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
             }
         })();
 
-        // Splash Screen Loading Animation
         (function runSplashScreen() {
             const splash = document.getElementById('splash-screen');
             const bar = document.getElementById('splash-progress-bar');
@@ -2187,16 +2351,12 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
             const timer = setInterval(() => {
                 pct += 18;
                 if (pct >= 100) {
-                    pct = 100;
-                    bar.style.width = '100%';
-                    clearInterval(timer);
+                    pct = 100; bar.style.width = '100%'; clearInterval(timer);
                     setTimeout(() => {
                         splash.classList.add('opacity-0', 'pointer-events-none');
                         setTimeout(() => splash.remove(), 700);
                     }, 350);
-                } else {
-                    bar.style.width = pct + '%';
-                }
+                } else { bar.style.width = pct + '%'; }
             }, 300);
         })();
     </script>
@@ -2240,13 +2400,9 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                 if (isReceivingSnapshot) return;
                 try {
                     setBadge('syncing', 'Menyimpan ke Cloud...');
-                    await setDoc(docRef, {
-                        payload: JSON.stringify(data),
-                        updatedAt: new Date().toISOString()
-                    });
+                    await setDoc(docRef, { payload: JSON.stringify(data), updatedAt: new Date().toISOString() });
                     setBadge('connected', 'Cloud Sinkron');
                 } catch (err) {
-                    console.error("Gagal sync ke Firebase:", err);
                     setBadge('error', 'Offline / Gagal Sync');
                 }
             };
@@ -2258,14 +2414,11 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                         const cloudData = JSON.parse(snap.data().payload);
                         if (cloudData && typeof cloudData === 'object') {
                             appData = cloudData;
-                            if (!appData.wilayah || appData.wilayah.length === 0) {
-                                appData.wilayah = DEFAULT_STATE.wilayah;
-                            }
+                            if (!appData.wilayah || appData.wilayah.length === 0) appData.wilayah = DEFAULT_STATE.wilayah;
                             localStorage.setItem('simdata_penduduk_v1', JSON.stringify(appData));
                             applySettingsUI();
                             if (typeof populateWilayahDropdowns === 'function') populateWilayahDropdowns();
                             if (currentUser) {
-                                // Tetap di halaman terakhir yang sedang dibuka & refresh data secara real-time
                                 const currentViewId = localStorage.getItem('simdata_last_view') || 'dashboard';
                                 const activeView = document.querySelector('.app-view:not(.hidden)');
                                 const id = activeView ? activeView.id.replace('view-', '') : currentViewId;
@@ -2279,22 +2432,17 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
                                 if (id === 'pengguna' && typeof renderUserTable === 'function') renderUserTable();
                             }
                         }
-                    } catch (parseErr) {
-                        console.error("Gagal parsing data cloud:", parseErr);
                     } finally {
                         isReceivingSnapshot = false;
                     }
                     setBadge('connected', 'Cloud Sinkron');
                 } else {
-                    // Jika dokumen cloud masih kosong, unggah data awal
                     window.syncToFirebase(appData);
                 }
-            }, (err) => {
-                console.error("Error listener Firestore:", err);
+            }, () => {
                 setBadge('error', 'Cloud Error (Cek Rules)');
             });
         } catch (err) {
-            console.error("Gagal inisialisasi Firebase:", err);
             setBadge('error', 'Firebase Error');
         }
     </script>
