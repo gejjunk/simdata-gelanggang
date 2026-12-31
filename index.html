@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#15803d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIMDATA">
     <title>Aplikasi Data Penduduk Terpadu</title>
+    <!-- PWA Icon (SVG Data URI) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2315803d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='78' font-weight='bold'%3ESD%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2315803d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='78' font-weight='bold'%3ESD%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter -->
@@ -262,281 +270,67 @@
                     </div>
                 </div>
 
-                <!-- Gender & Region Info -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
-                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-venus-mars text-primary-600"></i> Komposisi Jenis Kelamin
-                        </h3>
-                        <div class="grid grid-cols-2 gap-4 mb-4">
-                            <div class="bg-sky-50 p-4 rounded-xl border border-sky-100 text-center">
-                                <i class="fa-solid fa-person text-3xl text-sky-600 mb-1"></i>
-                                <p class="text-sm text-sky-700 font-medium">Laki-laki</p>
-                                <p class="text-2xl font-bold text-sky-900" id="stat-laki">0</p>
+                <!-- Pusat Unduh Template Excel (CSV) Lengkap -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 no-print">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel text-emerald-600"></i> Unduh Template Excel (.csv) Lengkap — Satu Klik
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="exportToCSV('penduduk')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-users text-emerald-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Template Data Penduduk</p>
+                                <p class="text-[10px] text-slate-500">Siap Import kembali ke apk</p>
                             </div>
-                            <div class="bg-pink-50 p-4 rounded-xl border border-pink-100 text-center">
-                                <i class="fa-solid fa-person-dress text-3xl text-pink-600 mb-1"></i>
-                                <p class="text-sm text-pink-700 font-medium">Perempuan</p>
-                                <p class="text-2xl font-bold text-pink-900" id="stat-perempuan">0</p>
-                            </div>
-                        </div>
-                        <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden flex">
-                            <div id="bar-laki" class="bg-sky-500 h-4 transition-all duration-500" style="width: 50%"></div>
-                            <div id="bar-perempuan" class="bg-pink-500 h-4 transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                        <div class="flex justify-between text-xs text-slate-500 mt-2">
-                            <span id="pct-laki">Laki-laki: 0%</span>
-                            <span id="pct-perempuan">Perempuan: 0%</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-map-location-dot text-primary-600"></i> Identitas Wilayah
-                        </h3>
-                        <div class="space-y-3 text-sm" id="dashboard-region-info">
-                            <!-- Filled via JS -->
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==================== VIEW: DATA PENDUDUK ==================== -->
-            <section id="view-penduduk" class="app-view hidden space-y-5">
-                <!-- Action & Filter Bar -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                        <h2 class="text-lg font-bold text-slate-800">Daftar Data Penduduk</h2>
-                        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                            <button onclick="openScanKKModal()" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-camera"></i> Scan Foto KK
-                            </button>
-                            <input type="file" id="import-csv-input" accept=".csv" class="hidden" onchange="importFromCSV(event)">
-                            <button onclick="document.getElementById('import-csv-input').click()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-file-import"></i> Import Excel
-                            </button>
-                            <button onclick="exportToCSV('penduduk')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-file-excel"></i> Export Excel
-                            </button>
-                            <button onclick="openPendudukModal()" class="flex-1 sm:flex-none bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-user-plus"></i> Tambah Penduduk
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Search & All Filters -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-                        <div class="sm:col-span-2 lg:col-span-2 relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
-                            <input type="text" id="filter-search" oninput="renderPendudukTable()" placeholder="Cari Nama, NIK, atau No. KK..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary-500">
-                        </div>
-                        <select id="filter-dusun" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Dusun</option>
-                        </select>
-                        <select id="filter-rt" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua RT</option>
-                        </select>
-                        <select id="filter-jk" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Jenis Kelamin</option>
-                            <option value="L">Laki-laki</option>
-                            <option value="P">Perempuan</option>
-                        </select>
-                        <select id="filter-agama" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Agama</option>
-                            <option value="Islam">Islam</option>
-                            <option value="Kristen">Kristen</option>
-                            <option value="Katolik">Katolik</option>
-                            <option value="Hindu">Hindu</option>
-                            <option value="Buddha">Buddha</option>
-                            <option value="Konghucu">Konghucu</option>
-                        </select>
-                        <select id="filter-pendidikan" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Pendidikan</option>
-                            <option value="Belum Sekolah">Belum Sekolah</option>
-                            <option value="SD/Sederajat">SD/Sederajat</option>
-                            <option value="SMP/Sederajat">SMP/Sederajat</option>
-                            <option value="SMA/SMK">SMA/SMK</option>
-                            <option value="Diploma/D3">Diploma/D3</option>
-                            <option value="Sarjana/S1">Sarjana/S1</option>
-                            <option value="Pasca Sarjana/S2">Pasca Sarjana/S2</option>
-                        </select>
-                        <select id="filter-pekerjaan" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Pekerjaan</option>
-                            <option value="Petani">Petani</option>
-                            <option value="Wiraswasta">Wiraswasta</option>
-                            <option value="PNS/TNI/Polri">PNS/TNI/Polri</option>
-                            <option value="Karyawan Swasta">Karyawan Swasta</option>
-                            <option value="Pelajar/Mahasiswa">Pelajar/Mahasiswa</option>
-                            <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
-                            <option value="Belum Bekerja">Belum Bekerja</option>
-                        </select>
-                        <select id="filter-status-keluarga" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Status Keluarga</option>
-                            <option value="Kepala Keluarga">Kepala Keluarga</option>
-                            <option value="Istri">Istri</option>
-                            <option value="Anak">Anak</option>
-                            <option value="Famili Lain">Famili Lain</option>
-                        </select>
-                        <select id="filter-kawin" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Status Nikah</option>
-                            <option value="Belum Kawin">Belum Kawin</option>
-                            <option value="Kawin">Kawin</option>
-                            <option value="Cerai Hidup">Cerai Hidup</option>
-                            <option value="Cerai Mati">Cerai Mati</option>
-                        </select>
-                        <select id="filter-tinggal" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Tempat Tinggal</option>
-                            <option value="Tetap">Tetap</option>
-                            <option value="Sementara">Sementara</option>
-                            <option value="Kos/Kontrak">Kos/Kontrak</option>
-                        </select>
-                        <select id="filter-wn" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Kewarganegaraan</option>
-                            <option value="WNI">WNI</option>
-                            <option value="WNA">WNA</option>
-                        </select>
-                        <select id="filter-bansos" onchange="renderPendudukTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="">Semua Status Bansos</option>
-                            <option value="Penerima">Penerima</option>
-                            <option value="Non-Penerima">Non-Penerima</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Table Data Penduduk -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                                <tr>
-                                    <th class="px-4 py-3 whitespace-nowrap">NIK</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Nama Lengkap</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">L/P</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Dusun</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">RT</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Status Keluarga</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Pendidikan</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Pekerjaan</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Bansos</th>
-                                    <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="penduduk-table-body" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                    <div id="penduduk-empty" class="hidden p-8 text-center text-slate-400">
-                        <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
-                        <p class="text-sm">Belum ada data penduduk atau tidak cocok dengan filter.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==================== VIEW: KELAHIRAN ==================== -->
-            <section id="view-kelahiran" class="app-view hidden space-y-5">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Melahirkan</h2>
-                        <p class="text-xs text-slate-500">Data kelahiran yang ditambahkan akan otomatis masuk ke daftar Penduduk Aktif.</p>
-                    </div>
-                    <button onclick="openModal('modal-kelahiran')" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Catat Kelahiran
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3">Tgl Lahir</th>
-                                <th class="px-4 py-3">Nama Bayi</th>
-                                <th class="px-4 py-3">L/P</th>
-                                <th class="px-4 py-3">Nama Ibu</th>
-                                <th class="px-4 py-3">No. KK</th>
-                                <th class="px-4 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="kelahiran-table-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ==================== VIEW: PINDAH ==================== -->
-            <section id="view-pindah" class="app-view hidden space-y-5">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Pindah</h2>
-                        <p class="text-xs text-slate-500">Catatan perpindahan warga masuk maupun keluar wilayah.</p>
-                    </div>
-                    <button onclick="openModal('modal-pindah')" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Catat Pindah
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3">Tanggal</th>
-                                <th class="px-4 py-3">Jenis</th>
-                                <th class="px-4 py-3">NIK / Nama</th>
-                                <th class="px-4 py-3">Alamat Asal/Tujuan</th>
-                                <th class="px-4 py-3">Alasan</th>
-                                <th class="px-4 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pindah-table-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ==================== VIEW: MENINGGAL ==================== -->
-            <section id="view-meninggal" class="app-view hidden space-y-5">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Data Penduduk Meninggal</h2>
-                        <p class="text-xs text-slate-500">Dokumentasi warga yang telah meninggal dunia secara rapi.</p>
-                    </div>
-                    <button onclick="openModal('modal-meninggal')" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Catat Kematian
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3">Tanggal</th>
-                                <th class="px-4 py-3">NIK / Nama</th>
-                                <th class="px-4 py-3">Penyebab</th>
-                                <th class="px-4 py-3">Pemakaman</th>
-                                <th class="px-4 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="meninggal-table-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ==================== VIEW: CETAK LAPORAN ==================== -->
-            <section id="view-laporan" class="app-view hidden space-y-5">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 no-print">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Cetak Laporan Otomatis</h2>
-                        <p class="text-xs text-slate-500">Pilih jenis laporan lalu klik Cetak atau Export ke Excel.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                        <select id="report-type" onchange="renderReportPreview()" class="flex-1 sm:flex-none px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white outline-none">
-                            <option value="penduduk">Buku Induk Penduduk</option>
-                            <option value="kk">Rekap Kartu Keluarga (KK)</option>
-                            <option value="umur">Statistik Kelompok Umur</option>
-                            <option value="pemilih">Daftar Pemilih (Usia >= 17 Thn)</option>
-                            <option value="mutasi">Rekap Mutasi Bulanan</option>
-                            <option value="kelahiran">Laporan Kelahiran</option>
-                            <option value="pindah">Laporan Penduduk Pindah</option>
-                            <option value="meninggal">Laporan Penduduk Meninggal</option>
-                        </select>
-                        <button onclick="exportToCSV(document.getElementById('report-type').value)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
-                            <i class="fa-solid fa-file-excel"></i> Excel
                         </button>
-                        <button onclick="window.print()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
-                            <i class="fa-solid fa-print"></i> Cetak
+                        <button type="button" onclick="exportToCSV('template_kk')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-people-roof text-sky-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Template KK (F-1.01)</p>
+                                <p class="text-[10px] text-slate-500">Formulir Kartu Keluarga</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('template_akta')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-baby text-blue-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Template Akta Lahir</p>
+                                <p class="text-[10px] text-slate-500">Formulir F-2.01 Dukcapil</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('kk')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-list-ol text-indigo-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Rekap KK per Dusun</p>
+                                <p class="text-[10px] text-slate-500">Daftar Kepala Keluarga</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('pindah')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-truck-moving text-amber-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Template Pindah</p>
+                                <p class="text-[10px] text-slate-500">Mutasi Masuk / Keluar</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('meninggal')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-ribbon text-rose-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Template Kematian</p>
+                                <p class="text-[10px] text-slate-500">Arsip Meninggal Dunia</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('pemilih')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-check-to-slot text-purple-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Daftar Pemilih (DPT)</p>
+                                <p class="text-[10px] text-slate-500">Otomatis Usia >= 17 Thn</p>
+                            </div>
+                        </button>
+                        <button type="button" onclick="exportToCSV('kelahiran')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition text-left">
+                            <i class="fa-solid fa-notes-medical text-teal-600 text-lg"></i>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Data Kelahiran</p>
+                                <p class="text-[10px] text-slate-500">Rekap Kelahiran Baru</p>
+                            </div>
                         </button>
                     </div>
                 </div>
@@ -697,7 +491,7 @@
                         </div>
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                             <h3 class="font-bold text-slate-800"><i class="fa-solid fa-4 text-primary-600 mr-1"></i> Cetak Laporan & Export Excel</h3>
-                            <p class="text-slate-600">Buka menu <b>Cetak Laporan</b> untuk mencetak Buku Induk, Rekap KK, Kelompok Umur, Daftar Pemilih (DPT), atau mengunduhnya ke Excel (.csv).</p>
+                            <p class="text-slate-600">Buka menu <b>Cetak Laporan</b> untuk mencetak Buku Induk, Rekap KK, Template KK (F-1.01), Template Akta Lahir (F-2.01), Kelompok Umur, Daftar Pemilih (DPT), atau mengunduhnya ke Excel (.csv).</p>
                         </div>
                     </div>
                 </div>
@@ -1437,7 +1231,7 @@
                 kelahiran: ['Data Penduduk Melahirkan', 'Pencatatan kelahiran baru secara otomatis'],
                 pindah: ['Data Penduduk Pindah', 'Riwayat perpindahan masuk dan keluar'],
                 meninggal: ['Data Penduduk Meninggal', 'Arsip data warga yang telah meninggal'],
-                laporan: ['Cetak Laporan', 'Cetak laporan resmi dengan kop wilayah otomatis'],
+                laporan: ['Cetak Laporan & Template', 'Cetak laporan resmi & template KK/Akta Lahir'],
                 pengaturan: ['Identitas Wilayah', 'Konfigurasi nama desa, kepala desa, dan aplikasi'],
                 pengguna: ['Pengguna & Hak Akses', 'Manajemen akun Admin dan Operator'],
                 panduan: ['Panduan Penggunaan', 'Petunjuk lengkap penggunaan aplikasi'],
@@ -1890,6 +1684,7 @@
             const type = document.getElementById('report-type').value;
             const titleEl = document.getElementById('report-title');
             const contentEl = document.getElementById('report-content');
+            const scopedData = getScopedPenduduk();
 
             if (type === 'penduduk') {
                 titleEl.textContent = 'BUKU INDUK PENDUDUK';
@@ -1907,7 +1702,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${appData.penduduk.length ? appData.penduduk.map((p, i) => `
+                            ${scopedData.length ? scopedData.map((p, i) => `
                                 <tr>
                                     <td class="border border-slate-400 p-2 text-center">${i + 1}</td>
                                     <td class="border border-slate-400 p-2 font-mono">${p.nik}</td>
@@ -1918,6 +1713,82 @@
                                     <td class="border border-slate-400 p-2">${p.pekerjaan}</td>
                                 </tr>
                             `).join('') : '<tr><td colspan="7" class="border border-slate-400 p-4 text-center">Belum ada data penduduk</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'template_kk') {
+                titleEl.textContent = 'TEMPLATE FORMULIR KARTU KELUARGA (F-1.01)';
+                contentEl.innerHTML = `
+                    <p class="text-xs text-slate-600 mb-3">Format kolom resmi pengajuan Kartu Keluarga (KK) siap cetak atau unduh ke Excel.</p>
+                    <table class="w-full text-[11px] border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-1.5">No</th>
+                                <th class="border border-slate-400 p-1.5">No. KK</th>
+                                <th class="border border-slate-400 p-1.5">NIK</th>
+                                <th class="border border-slate-400 p-1.5">Nama Lengkap</th>
+                                <th class="border border-slate-400 p-1.5">L/P</th>
+                                <th class="border border-slate-400 p-1.5">Tgl Lahir</th>
+                                <th class="border border-slate-400 p-1.5">Agama</th>
+                                <th class="border border-slate-400 p-1.5">Pendidikan</th>
+                                <th class="border border-slate-400 p-1.5">Pekerjaan</th>
+                                <th class="border border-slate-400 p-1.5">Status Kawin</th>
+                                <th class="border border-slate-400 p-1.5">SHDK</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${scopedData.length ? scopedData.map((p, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-1.5 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-1.5 font-mono">${p.kk}</td>
+                                    <td class="border border-slate-400 p-1.5 font-mono">${p.nik}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.nama}</td>
+                                    <td class="border border-slate-400 p-1.5 text-center">${p.jk}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.tglLahir}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.agama || '-'}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.pendidikan || '-'}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.pekerjaan || '-'}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.kawin || '-'}</td>
+                                    <td class="border border-slate-400 p-1.5">${p.statusKeluarga || '-'}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr><td class="border border-slate-400 p-2 text-center">1</td><td class="border border-slate-400 p-2" colspan="10">Belum ada data penduduk — klik tombol <b>Excel</b> untuk mengunduh template kosong siap isi.</td></tr>
+                            `}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'template_akta') {
+                titleEl.textContent = 'TEMPLATE FORMULIR AKTA KELAHIRAN (F-2.01)';
+                contentEl.innerHTML = `
+                    <p class="text-xs text-slate-600 mb-3">Format kolom resmi pengajuan Akta Kelahiran siap cetak atau unduh ke Excel.</p>
+                    <table class="w-full text-[11px] border-collapse border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border border-slate-400 p-1.5">No</th>
+                                <th class="border border-slate-400 p-1.5">No. KK</th>
+                                <th class="border border-slate-400 p-1.5">Nama Bayi</th>
+                                <th class="border border-slate-400 p-1.5">Jenis Kelamin</th>
+                                <th class="border border-slate-400 p-1.5">Tanggal Lahir</th>
+                                <th class="border border-slate-400 p-1.5">Nama Ibu</th>
+                                <th class="border border-slate-400 p-1.5">Nama Ayah (Isi Manual)</th>
+                                <th class="border border-slate-400 p-1.5">Saksi 1 / Saksi 2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appData.kelahiran.length ? appData.kelahiran.map((k, i) => `
+                                <tr>
+                                    <td class="border border-slate-400 p-1.5 text-center">${i + 1}</td>
+                                    <td class="border border-slate-400 p-1.5 font-mono">${k.kk}</td>
+                                    <td class="border border-slate-400 p-1.5 font-semibold">${k.nama}</td>
+                                    <td class="border border-slate-400 p-1.5 text-center">${k.jk}</td>
+                                    <td class="border border-slate-400 p-1.5">${formatDate(k.tgl)}</td>
+                                    <td class="border border-slate-400 p-1.5">${k.ibu}</td>
+                                    <td class="border border-slate-400 p-1.5"></td>
+                                    <td class="border border-slate-400 p-1.5"></td>
+                                </tr>
+                            `).join('') : `
+                                <tr><td class="border border-slate-400 p-2 text-center">1</td><td class="border border-slate-400 p-2" colspan="7">Belum ada data kelahiran — klik tombol <b>Excel</b> untuk mengunduh template kosong siap isi.</td></tr>
+                            `}
                         </tbody>
                     </table>
                 `;
@@ -2006,7 +1877,7 @@
             } else if (type === 'kk') {
                 titleEl.textContent = 'REKAPITULASI KARTU KELUARGA (KK)';
                 const grouped = {};
-                appData.penduduk.forEach(p => {
+                scopedData.forEach(p => {
                     if (!grouped[p.kk]) grouped[p.kk] = [];
                     grouped[p.kk].push(p);
                 });
@@ -2046,7 +1917,7 @@
                     { label: 'Dewasa (36 - 59 Tahun)', min: 36, max: 59, l: 0, p: 0 },
                     { label: 'Lansia (60+ Tahun)', min: 60, max: 200, l: 0, p: 0 }
                 ];
-                appData.penduduk.forEach(p => {
+                scopedData.forEach(p => {
                     const age = hitungUmur(p.tglLahir);
                     const b = buckets.find(x => age >= x.min && age <= x.max);
                     if (b) { if (p.jk === 'L') b.l++; else b.p++; }
@@ -2075,7 +1946,7 @@
                 `;
             } else if (type === 'pemilih') {
                 titleEl.textContent = 'DAFTAR PEMILIH TETAP (USIA >= 17 TAHUN)';
-                const pemilih = appData.penduduk.filter(p => hitungUmur(p.tglLahir) >= 17);
+                const pemilih = scopedData.filter(p => hitungUmur(p.tglLahir) >= 17);
                 contentEl.innerHTML = `
                     <table class="w-full text-xs border-collapse border border-slate-400">
                         <thead>
@@ -2116,7 +1987,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td class="border border-slate-400 p-2 font-medium">Penduduk Aktif Saat Ini</td><td class="border border-slate-400 p-2 text-center font-bold">${appData.penduduk.length}</td><td class="border border-slate-400 p-2">Total tercatat di Buku Induk</td></tr>
+                            <tr><td class="border border-slate-400 p-2 font-medium">Penduduk Aktif Saat Ini</td><td class="border border-slate-400 p-2 text-center font-bold">${scopedData.length}</td><td class="border border-slate-400 p-2">Total tercatat di Buku Induk</td></tr>
                             <tr><td class="border border-slate-400 p-2 font-medium">Kelahiran (+)</td><td class="border border-slate-400 p-2 text-center">${appData.kelahiran.length}</td><td class="border border-slate-400 p-2">Otomatis masuk Buku Induk</td></tr>
                             <tr><td class="border border-slate-400 p-2 font-medium">Pendatang / Pindah Masuk (+)</td><td class="border border-slate-400 p-2 text-center">${masuk}</td><td class="border border-slate-400 p-2">Warga baru masuk wilayah</td></tr>
                             <tr><td class="border border-slate-400 p-2 font-medium">Pindah Keluar (-)</td><td class="border border-slate-400 p-2 text-center">${keluar}</td><td class="border border-slate-400 p-2">Warga pindah ke luar wilayah</td></tr>
@@ -2388,11 +2259,43 @@
             let headers = [];
             let rows = [];
             let filename = `data_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+            const scopedData = getScopedPenduduk();
+            let allowEmptyTemplate = true;
 
             if (type === 'penduduk') {
-                headers = ['NIK', 'No KK', 'Nama Lengkap', 'Jenis Kelamin', 'Tanggal Lahir', 'Status Keluarga', 'Pendidikan', 'Pekerjaan', 'Agama', 'Status'];
-                rows = appData.penduduk.map(p => [
-                    `="${p.nik}"`, `="${p.kk}"`, p.nama, p.jk, p.tglLahir, p.statusKeluarga, p.pendidikan, p.pekerjaan, p.agama, p.status || 'Aktif'
+                headers = ['NIK', 'No KK', 'Nama Lengkap', 'Jenis Kelamin', 'Tanggal Lahir', 'Status Keluarga', 'Pendidikan', 'Pekerjaan', 'Agama', 'Dusun', 'RT', 'Status'];
+                rows = scopedData.map(p => [
+                    `="${p.nik}"`, `="${p.kk}"`, p.nama, p.jk, p.tglLahir, p.statusKeluarga, p.pendidikan, p.pekerjaan, p.agama, p.dusun || '', p.rt || '', p.status || 'Aktif'
+                ]);
+            } else if (type === 'template_kk') {
+                allowEmptyTemplate = true;
+                filename = `template_KK_F101_${new Date().toISOString().slice(0, 10)}.csv`;
+                headers = ['No KK', 'NIK', 'Nama Lengkap', 'Jenis Kelamin', 'Tanggal Lahir', 'Agama', 'Pendidikan', 'Pekerjaan', 'Status Perkawinan', 'Status Hubungan Dalam Keluarga (SHDK)', 'Kewarganegaraan', 'Dusun', 'RT'];
+                rows = scopedData.map(p => [
+                    `="${p.kk}"`, `="${p.nik}"`, p.nama, p.jk, p.tglLahir, p.agama || '', p.pendidikan || '', p.pekerjaan || '', p.kawin || '', p.statusKeluarga || '', p.wn || 'WNI', p.dusun || '', p.rt || ''
+                ]);
+            } else if (type === 'template_akta') {
+                allowEmptyTemplate = true;
+                filename = `template_AktaLahir_F201_${new Date().toISOString().slice(0, 10)}.csv`;
+                headers = ['No KK', 'Nama Lengkap Bayi', 'Jenis Kelamin', 'Tanggal Lahir', 'Nama Ibu', 'NIK Ibu', 'Nama Ayah', 'NIK Ayah', 'Nama Saksi 1', 'Nama Saksi 2'];
+                rows = appData.kelahiran.map(k => [
+                    `="${k.kk}"`, k.nama, k.jk, k.tgl, k.ibu, '', '', '', '', ''
+                ]);
+            } else if (type === 'kk') {
+                headers = ['No KK', 'Kepala Keluarga', 'Jumlah Anggota', 'Dusun'];
+                const grouped = {};
+                scopedData.forEach(p => {
+                    if (!grouped[p.kk]) grouped[p.kk] = [];
+                    grouped[p.kk].push(p);
+                });
+                rows = Object.entries(grouped).map(([kk, members]) => {
+                    const kepala = members.find(m => m.statusKeluarga === 'Kepala Keluarga') || members[0];
+                    return [`="${kk}"`, kepala ? kepala.nama : '-', members.length, kepala ? (kepala.dusun || '') : ''];
+                });
+            } else if (type === 'pemilih') {
+                headers = ['NIK', 'Nama Lengkap', 'Jenis Kelamin', 'Umur', 'Dusun', 'RT'];
+                rows = scopedData.filter(p => hitungUmur(p.tglLahir) >= 17).map(p => [
+                    `="${p.nik}"`, p.nama, p.jk, hitungUmur(p.tglLahir), p.dusun || '', p.rt || ''
                 ]);
             } else if (type === 'kelahiran') {
                 headers = ['Tanggal Lahir', 'Nama Bayi', 'Jenis Kelamin', 'Nama Ibu', 'No KK'];
@@ -2411,7 +2314,7 @@
                 ]);
             }
 
-            if (rows.length === 0) {
+            if (rows.length === 0 && !allowEmptyTemplate) {
                 showToast('Tidak ada data untuk diekspor!');
                 return;
             }
@@ -2500,15 +2403,17 @@
                         const pendidikan = cleanExcelFormula(cols[6]) || 'Belum Sekolah';
                         const pekerjaan = cleanExcelFormula(cols[7]) || 'Belum Bekerja';
                         const agama = cleanExcelFormula(cols[8]) || 'Islam';
-                        const status = cleanExcelFormula(cols[9]) || 'Aktif';
+                        const dusun = cleanExcelFormula(cols[9]) || '';
+                        const rt = cleanExcelFormula(cols[10]) || '';
+                        const status = cleanExcelFormula(cols[11]) || 'Aktif';
 
                         // Update jika NIK sudah ada, atau tambah baru jika belum ada
                         const existingIdx = appData.penduduk.findIndex(p => p.nik === nik);
                         const record = {
                             id: existingIdx > -1 ? appData.penduduk[existingIdx].id : baseId + i,
                             nik, kk, nama, jk, tglLahir, statusKeluarga, pendidikan, pekerjaan, agama,
-                            dusun: existingIdx > -1 ? (appData.penduduk[existingIdx].dusun || '') : '',
-                            rt: existingIdx > -1 ? (appData.penduduk[existingIdx].rt || '') : '',
+                            dusun: dusun || (existingIdx > -1 ? (appData.penduduk[existingIdx].dusun || '') : ''),
+                            rt: rt || (existingIdx > -1 ? (appData.penduduk[existingIdx].rt || '') : ''),
                             status
                         };
 
@@ -2920,6 +2825,66 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
         };
 
         initFirebaseSync();
+    </script>
+
+    <!-- PWA Manifest & Service Worker (Agar Bisa Diinstal di HP Android/iOS) -->
+    <script>
+        (function initPWA() {
+            // Generate icon canvas 192x192 & 512x512 as PNG data URL (required by Chrome for install prompt)
+            function createIconPng(size) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(0, 0, size, size);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${Math.round(size * 0.42)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('SD', size / 2, size / 2 + size * 0.03);
+                return canvas.toDataURL('image/png');
+            }
+
+            try {
+                const manifest = {
+                    name: 'SIMDATA Penduduk Desa Gelanggang',
+                    short_name: 'SIMDATA',
+                    description: 'Sistem Informasi & Administrasi Kependudukan Desa Gelanggang',
+                    start_url: './',
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#15803d',
+                    theme_color: '#15803d',
+                    icons: [
+                        { src: createIconPng(192), sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: createIconPng(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('Manifest PWA gagal dibuat:', e);
+            }
+
+            // Register lightweight Service Worker via Blob URL if supported
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                const swCode = `
+                    self.addEventListener('install', (e) => { self.skipWaiting(); });
+                    self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+                    self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request)); });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swURL = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swURL).catch(() => {});
+                } catch (e) {}
+            }
+        })();
     </script>
 </body>
 </html>
