@@ -570,8 +570,14 @@
                     </div>
                     <h4 class="text-center font-bold text-base underline mb-4" id="report-title">LAPORAN DATA PENDUDUK</h4>
                     <div id="report-content" class="overflow-x-auto"></div>
-                    <div class="mt-10 flex justify-end">
-                        <div class="text-center text-sm w-56">
+                    <div class="mt-10 flex flex-col sm:flex-row justify-between items-center sm:items-end gap-8">
+                        <div id="ttd-kadus-box" class="text-center text-sm w-60 hidden">
+                            <p class="text-xs text-slate-500">Mengetahui / Mengesahkan,</p>
+                            <p class="font-semibold" id="ttd-kadus-jabatan">Kepala Dusun</p>
+                            <div class="h-16"></div>
+                            <p class="font-bold underline" id="ttd-kadus-nama">-</p>
+                        </div>
+                        <div class="text-center text-sm w-60 ml-auto">
                             <p id="ttd-tanggal">-</p>
                             <p class="mt-1">Kepala Desa / Lurah,</p>
                             <div class="h-16"></div>
@@ -667,7 +673,7 @@
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-slate-800">Pengaturan Pengguna & Hak Akses</h2>
-                        <p class="text-xs text-slate-500">Admin memiliki akses penuh, sedangkan Operator hanya mengelola data kependudukan.</p>
+                        <p class="text-xs text-slate-500">Admin memiliki akses penuh, sedangkan Operator/Kadus hanya mengelola data dusunnya & otomatis tercatat sebagai penanda tangan rekap.</p>
                     </div>
                     <button onclick="openModal('modal-user')" class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
@@ -1166,7 +1172,7 @@
                     <select id="u-dusun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
                         <option value="">Semua Dusun</option>
                     </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Pilih dusun tertentu agar Kadus hanya bisa melihat & mengelola data warganya sendiri.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Pilih dusun tertentu agar Kadus hanya bisa melihat & mengelola data warganya sendiri, serta otomatis tercatat sebagai penanda tangan rekap.</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl border text-sm">Batal</button>
@@ -1336,6 +1342,14 @@
             return appData.penduduk;
         }
 
+        function getAssignedKadusForDusun(dusunName) {
+            if (!dusunName) return null;
+            return appData.users.find(u =>
+                u.role !== 'admin' &&
+                (u.dusun || '').toUpperCase() === String(dusunName).toUpperCase()
+            ) || null;
+        }
+
         function populateWilayahDropdowns() {
             const allDusun = [...new Set(appData.wilayah.map(w => w.dusun))];
             const scopedWilayah = getScopedWilayah();
@@ -1390,7 +1404,7 @@
         function initApp() {
             // Update user info
             document.getElementById('user-display-name').textContent = currentUser.name;
-            document.getElementById('user-display-role').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Operator';
+            document.getElementById('user-display-role').textContent = currentUser.role === 'admin' ? 'Administrator' : (currentUser.dusun ? `Kadus ${currentUser.dusun}` : 'Operator');
             document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
 
             // Access control
@@ -1465,6 +1479,21 @@
             document.getElementById('kop-alamat').textContent = `Alamat: ${s.alamat}`;
             document.getElementById('ttd-nama').textContent = s.kepala;
             document.getElementById('ttd-tanggal').textContent = `${s.desa}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+            // Tanda tangan Kadus otomatis jika login sebagai Kadus
+            const kadusBox = document.getElementById('ttd-kadus-box');
+            const kadusJabatan = document.getElementById('ttd-kadus-jabatan');
+            const kadusNama = document.getElementById('ttd-kadus-nama');
+            if (kadusBox && kadusJabatan && kadusNama) {
+                if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                    kadusBox.classList.remove('hidden');
+                    kadusJabatan.textContent = `Kepala ${s.sebutanWilayah || 'Dusun'} ${currentUser.dusun}`;
+                    kadusNama.textContent = currentUser.name;
+                } else {
+                    kadusBox.classList.add('hidden');
+                    kadusNama.textContent = '-';
+                }
+            }
         }
 
         function handleLogoUpload(event) {
@@ -1761,28 +1790,30 @@
             if (!content || !titleEl) return;
 
             const scoped = getScopedPenduduk();
+            const dusunSuffix = (currentUser && currentUser.role !== 'admin' && currentUser.dusun) ? ` - DUSUN ${currentUser.dusun}` : '';
+
             if (type === 'penduduk') {
-                titleEl.textContent = 'BUKU INDUK PENDUDUK';
+                titleEl.textContent = `BUKU INDUK PENDUDUK${dusunSuffix}`;
                 content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
                     <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">NIK</th><th class="border border-slate-400 p-2">Nama</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Dusun / RT</th></tr></thead>
                     <tbody>${scoped.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2 font-mono">${p.nik}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2 text-center">${p.jk}</td><td class="border border-slate-400 p-2">${p.dusun || ''} RT ${p.rt || ''}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
             } else if (type === 'kelahiran') {
-                titleEl.textContent = 'LAPORAN KELAHIRAN PENDUDUK';
+                titleEl.textContent = `LAPORAN KELAHIRAN PENDUDUK${dusunSuffix}`;
                 content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
                     <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Nama Bayi</th><th class="border border-slate-400 p-2">L/P</th><th class="border border-slate-400 p-2">Nama Ibu</th></tr></thead>
                     <tbody>${appData.kelahiran.map((k, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(k.tgl)}</td><td class="border border-slate-400 p-2">${k.nama}</td><td class="border border-slate-400 p-2 text-center">${k.jk}</td><td class="border border-slate-400 p-2">${k.ibu}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
             } else if (type === 'pindah') {
-                titleEl.textContent = 'LAPORAN PENDUDUK PINDAH';
+                titleEl.textContent = `LAPORAN PENDUDUK PINDAH${dusunSuffix}`;
                 content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
                     <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">Jenis</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Alamat</th></tr></thead>
                     <tbody>${appData.pindah.map((p, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(p.tgl)}</td><td class="border border-slate-400 p-2">${p.jenis}</td><td class="border border-slate-400 p-2">${p.nama}</td><td class="border border-slate-400 p-2">${p.alamat}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
             } else if (type === 'meninggal') {
-                titleEl.textContent = 'LAPORAN PENDUDUK MENINGGAL';
+                titleEl.textContent = `LAPORAN PENDUDUK MENINGGAL${dusunSuffix}`;
                 content.innerHTML = `<table class="w-full text-xs border-collapse border border-slate-400">
                     <thead class="bg-slate-100"><tr><th class="border border-slate-400 p-2">No</th><th class="border border-slate-400 p-2">Tanggal</th><th class="border border-slate-400 p-2">NIK / Nama</th><th class="border border-slate-400 p-2">Penyebab</th><th class="border border-slate-400 p-2">Pemakaman</th></tr></thead>
                     <tbody>${appData.meninggal.map((m, i) => `<tr><td class="border border-slate-400 p-2 text-center">${i + 1}</td><td class="border border-slate-400 p-2">${formatDate(m.tgl)}</td><td class="border border-slate-400 p-2">${m.nama}</td><td class="border border-slate-400 p-2">${m.penyebab}</td><td class="border border-slate-400 p-2">${m.makam}</td></tr>`).join('') || '<tr><td colspan="5" class="border border-slate-400 p-4 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table>`;
             } else {
-                titleEl.textContent = 'REKAPITULASI KARTU KELUARGA (KK)';
+                titleEl.textContent = `REKAPITULASI KARTU KELUARGA (KK)${dusunSuffix}`;
                 const grouped = {};
                 scoped.forEach(p => { if (!grouped[p.kk]) grouped[p.kk] = []; grouped[p.kk].push(p); });
                 const entries = Object.entries(grouped);
@@ -1886,11 +1917,12 @@
                 rekapGrid.innerHTML = uniqueDusun.map(dusun => {
                     const stats = getWilayahStats(dusun, null);
                     const jmlRt = scopedWilayah.filter(w => w.dusun === dusun).length;
+                    const kadus = getAssignedKadusForDusun(dusun);
                     return `
                         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
                             <div>
                                 <p class="text-xs font-bold text-slate-800 truncate" title="${dusun}">${dusun}</p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">${jmlRt} RT</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${jmlRt} RT • ${kadus ? `<span class="text-sky-700 font-semibold">Kadus: ${kadus.name}</span>` : 'Belum ada akun Kadus'}</p>
                             </div>
                             <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200 text-xs">
                                 <button type="button" onclick="openDaftarKKModal('${dusun}', '')" class="font-semibold text-primary-700 hover:underline cursor-pointer" title="Klik untuk lihat daftar KK">${stats.jmlKK} KK</button>
@@ -1998,7 +2030,8 @@
             });
 
             const kkEntries = Object.entries(grouped);
-            subtitleEl.textContent = `${kkEntries.length} Kartu Keluarga • ${warga.length} Total Warga`;
+            const kadus = getAssignedKadusForDusun(dusun);
+            subtitleEl.textContent = `${kkEntries.length} Kartu Keluarga • ${warga.length} Total Warga${kadus ? ` • Kadus: ${kadus.name}` : ''}`;
 
             if (kkEntries.length === 0) {
                 contentEl.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400"><i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i><p class="text-sm">Belum ada data KK / warga yang terdaftar di wilayah ini.</p></div>`;
@@ -2074,9 +2107,15 @@
                 return;
             }
             const escapeCSV = val => `"${String(val).replace(/"/g, '""')}"`;
+            const footerLines = [];
+            if (currentUser && currentUser.role !== 'admin' && currentUser.dusun) {
+                footerLines.push([], ['Mengetahui / Mengesahkan', '', `Kepala ${appData.settings.sebutanWilayah || 'Dusun'} ${currentUser.dusun}`]);
+                footerLines.push(['', '', currentUser.name]);
+            }
             const csvContent = '\uFEFF' + [
                 headers.map(escapeCSV).join(','),
-                ...rows.map(r => r.map(escapeCSV).join(','))
+                ...rows.map(r => r.map(escapeCSV).join(',')),
+                ...footerLines.map(r => r.map(escapeCSV).join(','))
             ].join('\r\n');
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
