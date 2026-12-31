@@ -2173,5 +2173,98 @@ Kembalikan HANYA format JSON array (atau object dengan property kk dan anggota) 
             }, 300);
         })();
     </script>
+
+    <!-- ==================== FIREBASE CLOUD SYNC (REAL-TIME) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1ECSVZuQBT5dpqaey4Ravo-ndzgm75eQ",
+            authDomain: "simdata-gelanggang.firebaseapp.com",
+            projectId: "simdata-gelanggang",
+            storageBucket: "simdata-gelanggang.firebasestorage.app",
+            messagingSenderId: "474711569980",
+            appId: "1:474711569980:web:63b999005af7469378b539"
+        };
+
+        const badge = document.getElementById('cloud-sync-badge');
+        const setBadge = (status, text) => {
+            if (!badge) return;
+            if (status === 'connected') {
+                badge.className = 'text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-cloud text-emerald-500"></i> ${text}`;
+            } else if (status === 'syncing') {
+                badge.className = 'text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-rotate fa-spin text-sky-500"></i> ${text}`;
+            } else {
+                badge.className = 'text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-bolt text-rose-500"></i> ${text}`;
+            }
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const docRef = doc(db, "simdata", "gelanggang_main");
+            let isReceivingSnapshot = false;
+
+            window.syncToFirebase = async function(data) {
+                if (isReceivingSnapshot) return;
+                try {
+                    setBadge('syncing', 'Menyimpan ke Cloud...');
+                    await setDoc(docRef, {
+                        payload: JSON.stringify(data),
+                        updatedAt: new Date().toISOString()
+                    });
+                    setBadge('connected', 'Cloud Sinkron');
+                } catch (err) {
+                    console.error("Gagal sync ke Firebase:", err);
+                    setBadge('error', 'Offline / Gagal Sync');
+                }
+            };
+
+            onSnapshot(docRef, (snap) => {
+                if (snap.exists() && snap.data().payload) {
+                    isReceivingSnapshot = true;
+                    try {
+                        const cloudData = JSON.parse(snap.data().payload);
+                        if (cloudData && typeof cloudData === 'object') {
+                            appData = cloudData;
+                            if (!appData.wilayah || appData.wilayah.length === 0) {
+                                appData.wilayah = DEFAULT_STATE.wilayah;
+                            }
+                            localStorage.setItem('simdata_penduduk_v1', JSON.stringify(appData));
+                            applySettingsUI();
+                            if (typeof populateWilayahDropdowns === 'function') populateWilayahDropdowns();
+                            if (currentUser) {
+                                const activeView = document.querySelector('.app-view:not(.hidden)');
+                                if (activeView) {
+                                    const id = activeView.id.replace('view-', '');
+                                    if (id === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+                                    if (id === 'wilayah' && typeof renderWilayahTable === 'function') renderWilayahTable();
+                                    if (id === 'pengguna' && typeof renderUserTable === 'function') renderUserTable();
+                                }
+                            }
+                        }
+                    } catch (parseErr) {
+                        console.error("Gagal parsing data cloud:", parseErr);
+                    } finally {
+                        isReceivingSnapshot = false;
+                    }
+                    setBadge('connected', 'Cloud Sinkron');
+                } else {
+                    // Jika dokumen cloud masih kosong, unggah data awal
+                    window.syncToFirebase(appData);
+                }
+            }, (err) => {
+                console.error("Error listener Firestore:", err);
+                setBadge('error', 'Cloud Error (Cek Rules)');
+            });
+        } catch (err) {
+            console.error("Gagal inisialisasi Firebase:", err);
+            setBadge('error', 'Firebase Error');
+        }
+    </script>
 </body>
 </html>
